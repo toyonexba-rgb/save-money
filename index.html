@@ -1,0 +1,3392 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffde3a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>ピヨ貯金｜節約するほど育つゲーム感覚家計簿</title>
+  <style>
+    :root {
+      --accent: #ffde3a;
+      --accent-hover: #ffd40a;
+      --accent-deep: #e2b200;
+      --accent-soft: #fff8cc;
+      --accent-glow: rgba(255, 222, 58, 0.45);
+
+      --bg-page: #f7f2e3;
+      --bg-app: #fffdf5;
+      --surface: #ffffff;
+      --surface-warm: #fffaf0;
+      --border: #f0e6cc;
+      --border-strong: #e3d4ae;
+
+      --ink: #2c241b;
+      --ink-sub: #73685a;
+      --ink-muted: #9e9384;
+
+      --save: #13a864;
+      --save-deep: #0d824c;
+      --save-soft: #e6faef;
+      --save-border: #b8efd2;
+
+      --over: #ef5a5a;
+      --over-soft: #fff0f0;
+      --over-border: #ffd1d1;
+
+      --exp: #ff9500;
+      --exp-soft: #fff3df;
+
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --radius-pill: 999px;
+
+      --shadow-card: 0 4px 16px rgba(68, 52, 16, 0.06);
+      --shadow-pop: 0 4px 0 var(--accent-deep);
+      --shadow-save: 0 4px 0 var(--save-deep);
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--ink);
+      font-family: "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic", "Meiryo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Mobile-first App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(55, 42, 12, 0.09);
+    }
+
+    /* Sticky Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 253, 245, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: calc(10px + var(--safe-top)) 16px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--accent);
+      box-shadow: 0 2px 0 var(--accent-deep);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: var(--ink-sub);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--exp-soft);
+      border: 1.5px solid #ffd599;
+      color: #c26500;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .streak-pill.active {
+      background: linear-gradient(135deg, #fff1c2, #ffde3a);
+      border-color: var(--accent-deep);
+      color: #5c3d00;
+      animation: pulseSoft 2.5s ease-in-out infinite;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 15px;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+      background: var(--accent-soft);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 14px 16px calc(92px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Date Switcher Bar */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 5px 8px;
+      box-shadow: 0 2px 8px rgba(68, 52, 16, 0.04);
+    }
+
+    .date-nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-warm);
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.12s ease, transform 0.12s ease;
+    }
+
+    .date-nav-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+    }
+
+    .date-nav-btn:not(:disabled):active {
+      transform: scale(0.9);
+      background: var(--accent-soft);
+    }
+
+    .date-center {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .date-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: var(--ink);
+    }
+
+    .date-tag.past {
+      background: #ece6d8;
+      color: var(--ink-sub);
+    }
+
+    .date-tag.confirmed {
+      background: var(--save-soft);
+      color: var(--save-deep);
+      border: 1px solid var(--save-border);
+    }
+
+    /* Pending Banner */
+    .unconfirmed-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--exp-soft);
+      border: 1.5px solid #ffd28a;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #8c4a00;
+    }
+
+    .unconfirmed-banner.show {
+      display: flex;
+    }
+
+    .banner-btn {
+      border: none;
+      background: var(--accent);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 var(--accent-deep);
+    }
+
+    /* Generic Card */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Hero Remaining Budget Card */
+    .budget-card {
+      background: linear-gradient(160deg, #fffef6 0%, #fff7c2 100%);
+      border: 2px solid var(--accent);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .budget-card.is-over {
+      background: linear-gradient(160deg, #fffafa 0%, #ffeaea 100%);
+      border-color: var(--over-border);
+    }
+
+    .budget-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .budget-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-sub);
+    }
+
+    .total-saved-mini {
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 3px 9px;
+      color: var(--ink);
+    }
+
+    .remaining-display {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 4px 0 10px;
+    }
+
+    .remaining-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 4px;
+    }
+
+    .remaining-badge.positive {
+      background: var(--save);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(19, 168, 100, 0.28);
+    }
+
+    .remaining-badge.zero {
+      background: #4e9af1;
+      color: #fff;
+    }
+
+    .remaining-badge.negative {
+      background: var(--over);
+      color: #fff;
+    }
+
+    .remaining-amount {
+      font-size: 40px;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .remaining-amount.positive {
+      color: var(--save-deep);
+    }
+
+    .remaining-amount.negative {
+      color: var(--over);
+    }
+
+    .remaining-unit {
+      font-size: 18px;
+      font-weight: 800;
+      margin-left: 2px;
+    }
+
+    .budget-progress-wrap {
+      margin-top: 4px;
+    }
+
+    .progress-track {
+      height: 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #32cc7d, #13a864);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+    }
+
+    .progress-fill.warn {
+      background: linear-gradient(90deg, #ffbd2e, #ff9500);
+    }
+
+    .progress-fill.over {
+      background: linear-gradient(90deg, #ff7e7e, #ef5a5a);
+    }
+
+    .budget-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-sub);
+    }
+
+    .budget-meta-row strong {
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    /* Character Stage Card */
+    .stage-card {
+      background: linear-gradient(180deg, #eef9ff 0%, #fffef3 62%, #edf8d9 62.1%, #dff3c0 100%);
+      border: 2px solid var(--border-strong);
+      padding: 14px 16px 16px;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .stage-clouds {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .stage-top-meta {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .level-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent);
+      border: 1.5px solid var(--accent-deep);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+    }
+
+    .stage-title-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-sub);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+    }
+
+    .speech-bubble {
+      position: relative;
+      z-index: 2;
+      display: inline-block;
+      max-width: 92%;
+      background: #ffffff;
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.45;
+      color: var(--ink);
+      box-shadow: 0 3px 0 rgba(44, 36, 27, 0.12);
+      margin: 2px auto 6px;
+      min-height: 38px;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      background: #ffffff;
+      border-right: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .character-arena {
+      position: relative;
+      z-index: 2;
+      height: 174px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .character-wrap {
+      width: 164px;
+      height: 164px;
+      display: grid;
+      place-items: center;
+      animation: floatIdle 2.8s ease-in-out infinite;
+      transition: transform 0.15s ease;
+    }
+
+    .character-wrap.bounce {
+      animation: happyJump 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .character-wrap svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 6px 10px rgba(80, 62, 16, 0.14));
+    }
+
+    .tap-hint {
+      position: absolute;
+      right: 4px;
+      bottom: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #6b7d4e;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .floating-heart {
+      position: absolute;
+      pointer-events: none;
+      font-size: 20px;
+      animation: floatUpFade 0.85s ease-out forwards;
+      z-index: 10;
+    }
+
+    .exp-box {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-top: 4px;
+      text-align: left;
+    }
+
+    .exp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .exp-label {
+      color: #c76e00;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .exp-bar-track {
+      height: 11px;
+      background: #f3ecda;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .exp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ffde3a, #ff9f1c);
+      border-radius: var(--radius-pill);
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .exp-sub {
+      margin-top: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Confirm Day CTA Card */
+    .confirm-card {
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      padding: 14px 16px;
+    }
+
+    .confirm-card.done {
+      background: var(--save-soft);
+      border-color: var(--save-border);
+    }
+
+    .confirm-preview {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      text-align: center;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .confirm-preview strong {
+      color: var(--save-deep);
+      font-weight: 900;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, filter 0.12s ease, box-shadow 0.1s ease;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--ink);
+      box-shadow: var(--shadow-pop);
+    }
+
+    .btn-primary:active {
+      box-shadow: 0 2px 0 var(--accent-deep);
+    }
+
+    .btn-save {
+      background: var(--save);
+      color: #ffffff;
+      box-shadow: var(--shadow-save);
+    }
+
+    .btn-save:active {
+      box-shadow: 0 2px 0 var(--save-deep);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 2px 0 var(--border);
+    }
+
+    .btn-danger {
+      background: #fff0f0;
+      color: var(--over);
+      border: 1.5px solid var(--over-border);
+    }
+
+    .btn-sm {
+      padding: 9px 12px;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Expense Entry Form */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .cat-chip {
+      border: 1.5px solid var(--border);
+      background: var(--surface-warm);
+      border-radius: var(--radius-sm);
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      transition: all 0.12s ease;
+    }
+
+    .cat-chip .cat-emoji {
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    .cat-chip.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent-deep);
+      color: var(--ink);
+      box-shadow: 0 2px 0 var(--accent-deep);
+      transform: translateY(-1px);
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-sub);
+    }
+
+    .input-box {
+      width: 100%;
+      font-size: 16px; /* Prevents iOS auto-zoom */
+      font-weight: 700;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: #fffefb;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-box:focus {
+      border-color: var(--accent-deep);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+      background: #ffffff;
+    }
+
+    .amount-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .amount-prefix {
+      position: absolute;
+      left: 13px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink-sub);
+      pointer-events: none;
+    }
+
+    .amount-input-wrap .input-box {
+      padding-left: 30px;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .quick-amounts {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .quick-amt-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-warm);
+      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-sub);
+      cursor: pointer;
+    }
+
+    .quick-amt-btn:active {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+
+    /* Expense List */
+    .expense-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .expense-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+    }
+
+    .expense-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .expense-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .expense-info {
+      min-width: 0;
+    }
+
+    .expense-memo {
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .expense-meta {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .expense-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .expense-price {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .del-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: #f2ead9;
+      color: var(--ink-sub);
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .del-btn:active {
+      background: var(--over-soft);
+      color: var(--over);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 18px 10px;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    /* History Tab Styles */
+    .total-hero {
+      background: linear-gradient(135deg, #ffde3a 0%, #ffe97a 55%, #ffd21f 100%);
+      border: 2px solid var(--accent-deep);
+      color: var(--ink);
+      text-align: center;
+      padding: 20px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .total-hero-label {
+      font-size: 13px;
+      font-weight: 900;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+
+    .total-hero-amount {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .total-hero-sub {
+      font-size: 14px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .stat-mini {
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: var(--radius-sm);
+      padding: 8px 6px;
+    }
+
+    .stat-mini-val {
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .stat-mini-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      margin-top: 2px;
+    }
+
+    /* Evolution Zukan */
+    .zukan-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .zukan-slot {
+      background: var(--surface-warm);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .zukan-slot.unlocked {
+      background: var(--accent-soft);
+      border-color: var(--accent-deep);
+    }
+
+    .zukan-slot.current {
+      box-shadow: 0 0 0 2px var(--accent-deep);
+      background: #fff4b3;
+    }
+
+    .zukan-thumb {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+    }
+
+    .zukan-slot:not(.unlocked) .zukan-thumb {
+      filter: brightness(0) opacity(0.18);
+    }
+
+    .zukan-name {
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .zukan-lv {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--ink-sub);
+    }
+
+    /* Calendar */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .cal-month {
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1 / 1.08;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--surface-warm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 2px;
+      font-size: 12px;
+      font-weight: 800;
+      position: relative;
+    }
+
+    .cal-cell.empty {
+      background: transparent;
+      cursor: default;
+    }
+
+    .cal-cell.today {
+      border-color: var(--ink);
+    }
+
+    .cal-cell.positive {
+      background: var(--save-soft);
+      border-color: var(--save-border);
+      color: var(--save-deep);
+    }
+
+    .cal-cell.zero {
+      background: #eef6ff;
+      border-color: #c4dfff;
+      color: #2c68b8;
+    }
+
+    .cal-cell.negative {
+      background: var(--over-soft);
+      border-color: var(--over-border);
+      color: var(--over);
+    }
+
+    .cal-cell.selected {
+      box-shadow: 0 0 0 2.5px var(--accent-deep);
+    }
+
+    .cal-stamp {
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-warm);
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    .history-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .history-date {
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .history-save-pill {
+      font-size: 13px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .history-save-pill.positive {
+      background: var(--save-soft);
+      color: var(--save-deep);
+    }
+
+    .history-save-pill.negative {
+      background: var(--over-soft);
+      color: var(--over);
+    }
+
+    .history-save-pill.zero {
+      background: #eef6ff;
+      color: #2c68b8;
+    }
+
+    .history-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-sub);
+    }
+
+    .history-exp {
+      color: #c76e00;
+      font-weight: 800;
+    }
+
+    .history-details {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 12px;
+    }
+
+    .history-card.expanded .history-details {
+      display: block;
+    }
+
+    .history-detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      color: var(--ink-sub);
+      font-weight: 700;
+    }
+
+    /* Settings */
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+
+    .preset-btn {
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-warm);
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      background: var(--accent);
+      border-color: var(--accent-deep);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: #dfd7c5;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--save);
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(22px);
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1.5px solid var(--border);
+      padding: 6px 12px calc(8px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      border-radius: 14px;
+      padding: 7px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 800;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn .nav-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+
+    .nav-btn.active .nav-icon {
+      transform: scale(1.1);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(35, 28, 18, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 26px;
+      border: 2.5px solid var(--accent);
+      padding: 22px 20px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      animation: popIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 900;
+      margin: 0 0 8px;
+    }
+
+    .modal-char-preview {
+      width: 124px;
+      height: 124px;
+      margin: 6px auto 10px;
+      display: grid;
+      place-items: center;
+      animation: happyJump 0.8s ease-in-out infinite alternate;
+    }
+
+    .modal-stats {
+      background: var(--surface-warm);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin: 12px 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .modal-stat-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-stat-line strong {
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(64px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      z-index: 120;
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 150;
+    }
+
+    /* Keyframes */
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.015); }
+    }
+
+    @keyframes happyJump {
+      0% { transform: translateY(0) scale(1, 1); }
+      25% { transform: translateY(4px) scale(1.08, 0.92); }
+      55% { transform: translateY(-20px) scale(0.95, 1.07); }
+      80% { transform: translateY(2px) scale(1.04, 0.96); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(1.3); }
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.85) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">🐣</div>
+        <div>
+          <div class="brand-title">ピヨ貯金</div>
+          <div class="brand-sub">節約するほど育つ家計簿</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div id="headerStreak" class="streak-pill tabular">🔥 連続0日</div>
+        <button id="soundQuickBtn" class="icon-btn" type="button" aria-label="効果音の切り替え" title="効果音 ON/OFF">🔊</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- ==================== HOME TAB ==================== -->
+      <section id="tab-home" class="tab-panel active" aria-label="ホーム">
+        <!-- Date Navigation -->
+        <div class="date-bar">
+          <button id="prevDateBtn" class="date-nav-btn" type="button" aria-label="前の日">‹</button>
+          <div class="date-center">
+            <span id="activeDateLabel"></span>
+            <span id="activeDateTag" class="date-tag">今日</span>
+          </div>
+          <button id="nextDateBtn" class="date-nav-btn" type="button" aria-label="次の日">›</button>
+        </div>
+
+        <!-- Unconfirmed past day banner -->
+        <div id="unconfirmedBanner" class="unconfirmed-banner">
+          <span id="unconfirmedText">未確定の記録があります</span>
+          <button id="goUnconfirmedBtn" class="banner-btn" type="button">確認する</button>
+        </div>
+
+        <!-- Remaining Budget Hero Card -->
+        <div id="budgetCard" class="card budget-card">
+          <div class="budget-top-row">
+            <span class="budget-label" id="budgetCardLabel">今日の残り予算</span>
+            <span id="miniTotalSaved" class="total-saved-mini tabular">累計 ¥0 セーブ</span>
+          </div>
+          <div class="remaining-display">
+            <div id="remainingBadge" class="remaining-badge positive">✨ ＋3,000円 セーブ！</div>
+            <div id="remainingAmount" class="remaining-amount positive tabular">+3,000<span class="remaining-unit">円</span></div>
+          </div>
+          <div class="budget-progress-wrap">
+            <div class="progress-track">
+              <div id="budgetProgressFill" class="progress-fill" style="width: 100%;"></div>
+            </div>
+            <div class="budget-meta-row tabular">
+              <span>1日の予算: <strong id="metaBudget">¥3,000</strong></span>
+              <span>支出合計: <strong id="metaSpent">¥0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Character Growth Stage -->
+        <div class="card stage-card">
+          <div class="stage-top-meta">
+            <span id="charLevelBadge" class="level-pill tabular">Lv.1 きらたま</span>
+            <span id="charNameLabel" class="stage-title-badge">ピヨまる</span>
+          </div>
+          <div id="charSpeech" class="speech-bubble">きょうもプラスで終わろうね！</div>
+          <div id="charArena" class="character-arena" role="button" tabindex="0" aria-label="キャラクターをなでる">
+            <div id="charSvgWrap" class="character-wrap"></div>
+            <span class="tap-hint">タップで応援♪</span>
+          </div>
+          <div class="exp-box">
+            <div class="exp-row tabular">
+              <span class="exp-label">⭐ EXP</span>
+              <span id="expNumbers">0 / 1,500</span>
+            </div>
+            <div class="exp-bar-track">
+              <div id="expBarFill" class="exp-bar-fill" style="width: 0%;"></div>
+            </div>
+            <div class="exp-sub tabular">
+              <span id="nextEvoText">次の進化まで あと 1,500 EXP</span>
+              <span id="totalExpText">累計 0 EXP</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- End of Day Confirm CTA -->
+        <div id="confirmCard" class="card confirm-card">
+          <div id="confirmPreview" class="confirm-preview"></div>
+          <button id="confirmDayBtn" class="btn btn-save" type="button">
+            <span>✨ 今日の収支を確定してEXPをもらう</span>
+          </button>
+          <button id="deleteActiveDayBtn" class="btn btn-danger btn-sm" type="button" style="margin-top: 8px; display: none;">
+            <span>🗑️ この日のデータを丸ごと削除</span>
+          </button>
+        </div>
+
+        <!-- Expense Entry Form -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📝 支出を記録する</div>
+          </div>
+          <div id="categoryGrid" class="category-grid" role="radiogroup" aria-label="カテゴリ"></div>
+          <form id="expenseForm" autocomplete="off">
+            <div class="input-row">
+              <div class="field-group">
+                <label class="field-label" for="expenseAmount">金額（円）</label>
+                <div class="amount-input-wrap">
+                  <span class="amount-prefix">¥</span>
+                  <input
+                    id="expenseAmount"
+                    class="input-box tabular"
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    max="9999999"
+                    placeholder="例: 580"
+                    required
+                  />
+                </div>
+                <div class="quick-amounts">
+                  <button type="button" class="quick-amt-btn" data-add="100">+100円</button>
+                  <button type="button" class="quick-amt-btn" data-add="300">+300円</button>
+                  <button type="button" class="quick-amt-btn" data-add="500">+500円</button>
+                  <button type="button" class="quick-amt-btn" data-add="1000">+1,000円</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="expenseMemo">メモ（任意）</label>
+                <input
+                  id="expenseMemo"
+                  class="input-box"
+                  type="text"
+                  maxlength="40"
+                  placeholder="例: コンビニでお茶とパン"
+                />
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit">＋ 支出を登録する</button>
+          </form>
+        </div>
+
+        <!-- Today's Expense Items -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" id="expenseListTitle">🧾 今日の支出リスト</div>
+            <span id="expenseCountBadge" class="stage-title-badge tabular">0件</span>
+          </div>
+          <div id="expenseList" class="expense-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== HISTORY TAB ==================== -->
+      <section id="tab-history" class="tab-panel" aria-label="きろくとふりかえり">
+        <!-- Total Saved Hero -->
+        <div class="card total-hero">
+          <div class="total-hero-label">🏆 これまでの累計節約額</div>
+          <div id="totalSavedBig" class="total-hero-amount tabular">¥0</div>
+          <div id="totalSavedPhrase" class="total-hero-sub">これまで合計 0円 セーブ！</div>
+          <div class="stats-grid tabular">
+            <div class="stat-mini">
+              <div id="statDays" class="stat-mini-val">0日</div>
+              <div class="stat-mini-lbl">確定した日数</div>
+            </div>
+            <div class="stat-mini">
+              <div id="statMaxStreak" class="stat-mini-val">0日</div>
+              <div class="stat-mini-lbl">最大連続プラス</div>
+            </div>
+            <div class="stat-mini">
+              <div id="statAvgSave" class="stat-mini-val">¥0</div>
+              <div class="stat-mini-lbl">平均セーブ額</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Character Evolution Zukan -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📖 キャラクター進化ずかん</div>
+            <span id="zukanProgress" class="stage-title-badge tabular">1 / 5</span>
+          </div>
+          <div id="zukanStrip" class="zukan-strip"></div>
+        </div>
+
+        <!-- Monthly Calendar -->
+        <div class="card">
+          <div class="cal-header">
+            <button id="calPrevBtn" class="date-nav-btn" type="button" aria-label="前の月">‹</button>
+            <div id="calMonthLabel" class="cal-month">2026年12月</div>
+            <button id="calNextBtn" class="date-nav-btn" type="button" aria-label="次の月">›</button>
+          </div>
+          <div class="cal-weekdays">
+            <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+          </div>
+          <div id="calGrid" class="cal-grid"></div>
+        </div>
+
+        <!-- Chronological History List -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📅 過去の確定きろく</div>
+            <span id="historyCountBadge" class="stage-title-badge tabular">0件</span>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SETTINGS TAB ==================== -->
+      <section id="tab-settings" class="tab-panel" aria-label="せってい">
+        <!-- Daily Budget Settings -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">💰 1日の使える予算</div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="budgetSettingInput">予算金額（初期値: 3,000円）</label>
+            <div class="amount-input-wrap">
+              <span class="amount-prefix">¥</span>
+              <input
+                id="budgetSettingInput"
+                class="input-box tabular"
+                type="number"
+                inputmode="numeric"
+                min="100"
+                max="1000000"
+                step="100"
+              />
+            </div>
+          </div>
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-budget="1500">¥1,500</button>
+            <button type="button" class="preset-btn" data-budget="2000">¥2,000</button>
+            <button type="button" class="preset-btn" data-budget="3000">¥3,000</button>
+            <button type="button" class="preset-btn" data-budget="5000">¥5,000</button>
+          </div>
+          <button id="saveBudgetBtn" class="btn btn-primary" type="button">予算を保存する</button>
+        </div>
+
+        <!-- Character & App Preferences -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🐣 キャラ・アプリ設定</div>
+          </div>
+          <div class="field-group" style="margin-bottom: 12px;">
+            <label class="field-label" for="charNameInput">キャラクターのなまえ</label>
+            <div style="display: flex; gap: 8px;">
+              <input id="charNameInput" class="input-box" type="text" maxlength="14" placeholder="ピヨまる" />
+              <button id="saveCharNameBtn" class="btn btn-primary btn-sm" type="button" style="width: auto; white-space: nowrap;">変更</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div style="font-size: 14px; font-weight: 800;">🔊 効果音（レトロチャイム）</div>
+              <div style="font-size: 11px; color: var(--ink-sub); font-weight: 600;">確定やレベルアップ時に音で祝福します</div>
+            </div>
+            <label class="toggle-switch">
+              <input id="soundToggleInput" type="checkbox" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Backup & Restore -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">💾 バックアップ・復元</div>
+          </div>
+          <p style="margin: 0 0 12px; font-size: 12px; color: var(--ink-sub); font-weight: 600; line-height: 1.5;">
+            データはブラウザの localStorage に自動保存されます。機種変更や万が一のためにJSONファイルとして書き出せます。
+          </p>
+          <div class="btn-stack">
+            <button id="exportBackupBtn" class="btn btn-outline btn-sm" type="button">⬇️ バックアップを保存（JSON）</button>
+            <button id="importBackupBtn" class="btn btn-outline btn-sm" type="button">⬆️ バックアップから復元</button>
+            <input id="importFileInput" type="file" accept="application/json,.json" style="display: none;" />
+          </div>
+        </div>
+
+        <!-- Reset Data -->
+        <div class="card" style="border-color: var(--over-border);">
+          <div class="card-header">
+            <div class="card-title" style="color: var(--over);">⚠️ データの初期化</div>
+          </div>
+          <p style="margin: 0 0 12px; font-size: 12px; color: var(--ink-sub); font-weight: 600; line-height: 1.5;">
+            すべての収支記録・キャラクターの成長・ストリークを初期状態に戻します。この操作は取り消せません。
+          </p>
+          <button id="resetDataBtn" class="btn btn-danger btn-sm" type="button">🗑️ データをすべて初期化する</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="bottom-nav" aria-label="メインメニュー">
+      <button class="nav-btn active" type="button" data-tab="home">
+        <span class="nav-icon">🏠</span>
+        <span>ホーム</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="history">
+        <span class="nav-icon">📊</span>
+        <span>きろく</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="settings">
+        <span class="nav-icon">⚙️</span>
+        <span>せってい</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Result / Level-Up Modal -->
+  <div id="resultModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resultModalTitle">
+    <div class="modal-dialog">
+      <div id="resultModalBadge" class="modal-badge">✨ 1日おつかれさま！</div>
+      <h2 id="resultModalTitle" class="modal-title">収支を確定しました！</h2>
+      <div id="resultModalChar" class="modal-char-preview"></div>
+      <p id="resultModalMessage" style="margin: 0 0 4px; font-size: 13px; font-weight: 800; color: var(--ink-sub);"></p>
+      <div id="resultModalStats" class="modal-stats tabular"></div>
+      <button id="closeResultModalBtn" class="btn btn-primary" type="button">やったね！閉じる</button>
+    </div>
+  </div>
+
+  <!-- Delete Single Day Confirmation Modal -->
+  <div id="deleteDayModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteDayModalTitle">
+    <div class="modal-dialog" style="border-color: var(--over);">
+      <div class="modal-badge" style="background: var(--over-soft); color: var(--over);">🗑️ 1日分のデータ削除</div>
+      <h2 id="deleteDayModalTitle" class="modal-title">この日の記録を削除しますか？</h2>
+      <p id="deleteDayModalMessage" style="margin: 0 0 16px; font-size: 13px; font-weight: 700; color: var(--ink-sub); line-height: 1.6;">
+        この日の支出と確定記録（獲得EXP・連続日数への反映を含む）を取り消し、未記録の状態に戻します。
+      </p>
+      <div class="modal-actions">
+        <button id="cancelDeleteDayBtn" class="btn btn-outline btn-sm" type="button">キャンセル</button>
+        <button id="confirmDeleteDayBtn" class="btn btn-danger btn-sm" type="button" style="background: var(--over); color: #fff; border: none;">この日を削除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-dialog" style="border-color: var(--over);">
+      <div class="modal-badge" style="background: var(--over-soft); color: var(--over);">⚠️ 最終確認</div>
+      <h2 id="resetModalTitle" class="modal-title">本当に初期化しますか？</h2>
+      <p style="margin: 0 0 16px; font-size: 13px; font-weight: 700; color: var(--ink-sub); line-height: 1.6;">
+        これまでの節約記録・連続日数・キャラクターのレベルがすべて消去されます。
+      </p>
+      <div class="modal-actions">
+        <button id="cancelResetBtn" class="btn btn-outline btn-sm" type="button">キャンセル</button>
+        <button id="confirmResetBtn" class="btn btn-danger btn-sm" type="button" style="background: var(--over); color: #fff; border: none;">初期化する</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+       * Constants & Game Configuration
+       * ========================================================= */
+      const STORAGE_KEY = "piyosave_kakeibo_v1";
+      const DEFAULT_BUDGET = 3000;
+
+      const CATEGORIES = [
+        { id: "convenience", label: "コンビニ", emoji: "🏪" },
+        { id: "dining", label: "外食", emoji: "🍽️" },
+        { id: "cafe", label: "カフェ", emoji: "☕" },
+        { id: "grocery", label: "スーパー", emoji: "🛒" },
+        { id: "daily", label: "日用品", emoji: "🧻" },
+        { id: "hobby", label: "趣味", emoji: "🎮" },
+        { id: "transport", label: "交通", emoji: "🚃" },
+        { id: "other", label: "その他", emoji: "🛍️" }
+      ];
+
+      // 5 Evolution Stages (Lv.1 -> Lv.2 -> Lv.3 -> Lv.4 -> Lv.5+)
+      const STAGES = [
+        {
+          stage: 1,
+          minLevel: 1,
+          minExp: 0,
+          nextExp: 1500,
+          title: "きらたま",
+          desc: "節約エネルギーをためる不思議なタマゴ",
+          lines: {
+            positive: [
+              "ぽかぽか…プラスの気配がするよ！",
+              "いい調子！もう少しで殻が割れそう…？",
+              "きょうもセーブ中！あったかいなぁ✨"
+            ],
+            zero: ["ぴったり予算どおり！ナイスバランス！"],
+            over: ["ちょっと使いすぎたかな？明日またがんばろ！"],
+            streak: [
+              "連続{n}日プラス！タマゴがピカピカ光ってるよ✨",
+              "すごーい！{n}日連続セーブで元気いっぱい！"
+            ],
+            tap: ["ぷるぷる…♪", "コツコツ節約うれしいな！", "なでてくれてありがとう💛"]
+          }
+        },
+        {
+          stage: 2,
+          minLevel: 2,
+          minExp: 1500,
+          nextExp: 5000,
+          title: "ひなピヨ",
+          desc: "生まれたての元気な節約ひよこ",
+          lines: {
+            positive: [
+              "ピヨッ！きょうもバッチリ節約できてるよ！",
+              "うきうき♪ このままプラスで終わろうね！",
+              "コインがチャリン！ぼく大きくなるぞー！"
+            ],
+            zero: ["ピヨ！ぴったり使い切り！ムダなしだね！"],
+            over: ["ピヨヨ…今日はごほうびの日？明日はプラスにしようね！"],
+            streak: [
+              "やったー！連続{n}日プラスだよ！ピヨピヨ🎉",
+              "{n}日連続セーブ！ご主人は節約の天才かも！？"
+            ],
+            tap: ["ピヨピヨ♪ 応援してるよ！", "えへへ、くすぐったいピヨ！", "きょうも一緒にがんばろー！"]
+          }
+        },
+        {
+          stage: 3,
+          minLevel: 3,
+          minExp: 5000,
+          nextExp: 12000,
+          title: "ぼうけんピヨ",
+          desc: "スカーフを巻いた頼もしい節約冒険家",
+          lines: {
+            positive: [
+              "さすがのやりくり！貯金マップが広がってるよ！",
+              "この調子なら大きなお宝も夢じゃないね✨",
+              "ムダ遣いモンスターを華麗にかわしたぞ！"
+            ],
+            zero: ["ジャスト予算！計算どおりの冒険だね！"],
+            over: ["たまには補給も大事！明日からまた作戦会議だ！"],
+            streak: [
+              "連続{n}日プラス達成！無敵の節約コンボだ🔥",
+              "{n}日連続セーブ！ぼくの翼も絶好調だよ！"
+            ],
+            tap: ["いざ、節約の冒険へ！", "コツコツが一番の近道だね！", "ハイタッチ！パチン✨"]
+          }
+        },
+        {
+          stage: 4,
+          minLevel: 4,
+          minExp: 12000,
+          nextExp: 25000,
+          title: "キングピヨ",
+          desc: "王冠とマントをまとった節約の王さま",
+          lines: {
+            positive: [
+              "みごとじゃ！今日も豊かな実りがあるぞ👑",
+              "わが国の金庫がキラキラ輝いておるぞ✨",
+              "賢い選択こそ、真のゆとりを生むのじゃ！"
+            ],
+            zero: ["見事な予算管理じゃ！一円の狂いもないぞ！"],
+            over: ["気にするでない！王たるもの、明日取り戻せばよいのじゃ！"],
+            streak: [
+              "なんと連続{n}日プラス！国民も大歓声じゃ👑",
+              "{n}日連続セーブ！まさに節約界の英雄じゃな！"
+            ],
+            tap: ["うむ、よく励んでおるな！", "王冠がまぶしいじゃろう？✨", "これからも共に歩もうぞ！"]
+          }
+        },
+        {
+          stage: 5,
+          minLevel: 5,
+          minExp: 25000,
+          nextExp: null,
+          title: "ゴールデンピヨ",
+          desc: "伝説の黄金オーラを放つ節約マスター",
+          lines: {
+            positive: [
+              "黄金の輝きが止まらないよ✨ 最高のペース！",
+              "あなたの毎日の積み重ねが、伝説をつくってるよ🌟",
+              "今日もプラス！未来の自分へのすてきな贈り物だね！"
+            ],
+            zero: ["完璧な調和！マスター級の予算コントロールだね✨"],
+            over: ["大丈夫！伝説の節約家にも休息日はあるよ🌟"],
+            streak: [
+              "圧巻の連続{n}日プラス！！黄金のオーラが全開だ🌟",
+              "{n}日連続セーブ達成！もう誰も止められないね🔥"
+            ],
+            tap: ["きらきらパワーをお届け✨", "ここまで育ててくれてありがとう💛", "一緒にどこまでもレベルアップしよう！"]
+          }
+        }
+      ];
+
+      /* =========================================================
+       * Custom SVG Character Illustrations (5 Stages + Moods)
+       * ========================================================= */
+      let svgUidCounter = 0;
+
+      function renderCharacterSVG(stageNum, mood = "happy") {
+        const uid = ++svgUidCounter;
+        const isOver = mood === "over";
+        const isHappy = mood === "happy";
+
+        // Common eye/mouth fragments
+        const eyes = isOver
+          ? `<path d="M74 96 L82 100 L74 104" fill="none" stroke="#2c241b" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+             <path d="M126 96 L118 100 L126 104" fill="none" stroke="#2c241b" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+             <path d="M142 74 Q148 82 142 87 Q136 82 142 74 Z" fill="#68c6ff"/>`
+          : isHappy
+          ? `<path d="M72 100 Q79 91 86 100" fill="none" stroke="#2c241b" stroke-width="3.8" stroke-linecap="round"/>
+             <path d="M114 100 Q121 91 128 100" fill="none" stroke="#2c241b" stroke-width="3.8" stroke-linecap="round"/>`
+          : `<circle cx="79" cy="98" r="5.5" fill="#2c241b"/>
+             <circle cx="77" cy="96" r="2" fill="#fff"/>
+             <circle cx="121" cy="98" r="5.5" fill="#2c241b"/>
+             <circle cx="119" cy="96" r="2" fill="#fff"/>`;
+
+        if (stageNum === 1) {
+          // Stage 1: Golden Speckled Egg in Cozy Nest
+          return `
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="たまごキャラクター">
+              <!-- Soft shadow -->
+              <ellipse cx="100" cy="176" rx="58" ry="11" fill="rgba(70,55,20,0.14)"/>
+              <!-- Cozy Nest -->
+              <path d="M42 152 Q100 185 158 152 Q162 167 146 174 Q100 188 54 174 Q38 167 42 152 Z" fill="#d99b4e" stroke="#8a5a24" stroke-width="3"/>
+              <path d="M52 158 Q100 176 148 158" fill="none" stroke="#b57933" stroke-width="3" stroke-linecap="round"/>
+              <!-- Egg Body -->
+              <path d="M100 34 C135 34 152 84 150 124 C148 154 128 168 100 168 C72 168 52 154 50 124 C48 84 65 34 100 34 Z" fill="#fff8d6" stroke="#2c241b" stroke-width="4"/>
+              <!-- Yellow Shell Pattern -->
+              <path d="M54 114 L70 100 L86 116 L100 98 L114 116 L130 100 L146 114 C149 144 132 164 100 164 C68 164 51 144 54 114 Z" fill="#ffde3a"/>
+              <!-- Cute Star Crest -->
+              <polygon points="100,52 104,61 114,62 106,69 108,78 100,73 92,78 94,69 86,62 96,61" fill="#ffbf1f" stroke="#d48c00" stroke-width="1.5"/>
+              <!-- Egg Face -->
+              <ellipse cx="67" cy="112" rx="7" ry="4.5" fill="#ff9e9e" opacity="0.65"/>
+              <ellipse cx="133" cy="112" rx="7" ry="4.5" fill="#ff9e9e" opacity="0.65"/>
+              ${isOver
+                ? `<path d="M76 104 L83 108 L76 112" fill="none" stroke="#2c241b" stroke-width="3.2" stroke-linecap="round"/>
+                   <path d="M124 104 L117 108 L124 112" fill="none" stroke="#2c241b" stroke-width="3.2" stroke-linecap="round"/>
+                   <path d="M94 116 Q100 112 106 116" fill="none" stroke="#2c241b" stroke-width="3" stroke-linecap="round"/>`
+                : `<circle cx="81" cy="106" r="4.5" fill="#2c241b"/><circle cx="79.5" cy="104.5" r="1.6" fill="#fff"/>
+                   <circle cx="119" cy="106" r="4.5" fill="#2c241b"/><circle cx="117.5" cy="104.5" r="1.6" fill="#fff"/>
+                   <path d="M94 113 Q100 119 106 113" fill="none" stroke="#2c241b" stroke-width="3" stroke-linecap="round"/>`
+              }
+              <!-- Sparkles -->
+              <path d="M36 62 L39 70 L47 73 L39 76 L36 84 L33 76 L25 73 L33 70 Z" fill="#ffde3a" stroke="#e2b200" stroke-width="1"/>
+              <path d="M164 46 L166 52 L172 54 L166 56 L164 62 L162 56 L156 54 L162 52 Z" fill="#ffde3a" stroke="#e2b200" stroke-width="1"/>
+            </svg>`;
+        }
+
+        if (stageNum === 2) {
+          // Stage 2: Chubby Yellow Chick holding a Coin
+          return `
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="ひなピヨ">
+              <ellipse cx="100" cy="176" rx="50" ry="10" fill="rgba(70,55,20,0.14)"/>
+              <!-- Feet -->
+              <path d="M80 162 L76 174 M80 162 L84 174 M120 162 L116 174 M120 162 L124 174" stroke="#f08a24" stroke-width="5" stroke-linecap="round"/>
+              <!-- Head Tuft -->
+              <path d="M96 42 Q88 22 104 28 Q112 18 112 42" fill="#ffde3a" stroke="#2c241b" stroke-width="3.8" stroke-linejoin="round"/>
+              <!-- Round Chick Body -->
+              <ellipse cx="100" cy="106" rx="56" ry="56" fill="#ffde3a" stroke="#2c241b" stroke-width="4"/>
+              <!-- Belly Highlight -->
+              <ellipse cx="100" cy="128" rx="34" ry="26" fill="#fff3a8"/>
+              <!-- Wings -->
+              <path d="M46 106 Q26 116 38 134 Q48 142 54 126" fill="#ffd21f" stroke="#2c241b" stroke-width="3.8" stroke-linejoin="round"/>
+              <path d="M154 106 Q174 116 162 134 Q152 142 146 126" fill="#ffd21f" stroke="#2c241b" stroke-width="3.8" stroke-linejoin="round"/>
+              <!-- Cheeks -->
+              <ellipse cx="64" cy="109" rx="8" ry="5" fill="#ff9696" opacity="0.72"/>
+              <ellipse cx="136" cy="109" rx="8" ry="5" fill="#ff9696" opacity="0.72"/>
+              <!-- Eyes -->
+              ${eyes}
+              <!-- Beak -->
+              <path d="M92 106 Q100 100 108 106 Q100 118 92 106 Z" fill="#ff8f1f" stroke="#2c241b" stroke-width="3" stroke-linejoin="round"/>
+              <!-- Shiny Coin Held in Front -->
+              <circle cx="144" cy="140" r="18" fill="#ffd426" stroke="#b87d00" stroke-width="3"/>
+              <circle cx="144" cy="140" r="12" fill="none" stroke="#fff3a8" stroke-width="2"/>
+              <text x="144" y="146" text-anchor="middle" font-size="16" font-weight="900" fill="#996300">¥</text>
+            </svg>`;
+        }
+
+        if (stageNum === 3) {
+          // Stage 3: Adventurer Chick with Explorer Scarf & Coin Beret
+          return `
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="ぼうけんピヨ">
+              <ellipse cx="100" cy="178" rx="54" ry="10" fill="rgba(70,55,20,0.14)"/>
+              <!-- Feet -->
+              <path d="M78 162 L73 176 M78 162 L85 176 M122 162 L115 176 M122 162 L127 176" stroke="#f08a24" stroke-width="5.5" stroke-linecap="round"/>
+              <!-- Body -->
+              <path d="M46 112 C46 66 68 46 100 46 C132 46 154 66 154 112 C154 150 132 166 100 166 C68 166 46 150 46 112 Z" fill="#ffde3a" stroke="#2c241b" stroke-width="4"/>
+              <ellipse cx="100" cy="134" rx="34" ry="24" fill="#fff5b8"/>
+              <!-- Raised Adventurer Wings -->
+              <path d="M47 104 Q20 88 28 72 Q42 66 52 92" fill="#ffd017" stroke="#2c241b" stroke-width="3.8" stroke-linejoin="round"/>
+              <path d="M153 108 Q178 118 168 136 Q156 144 148 126" fill="#ffd017" stroke="#2c241b" stroke-width="3.8" stroke-linejoin="round"/>
+              <!-- Adventurer Scarf -->
+              <path d="M55 123 Q100 140 145 123 Q146 135 138 139 Q100 153 62 139 Q54 135 55 123 Z" fill="#18b26b" stroke="#2c241b" stroke-width="3.4"/>
+              <path d="M122 135 L138 158 L120 158 L112 138 Z" fill="#139457" stroke="#2c241b" stroke-width="3.2" stroke-linejoin="round"/>
+              <!-- Explorer Cap / Beret -->
+              <path d="M56 64 Q100 22 146 60 Q140 72 100 66 Q64 72 56 64 Z" fill="#2c7be5" stroke="#2c241b" stroke-width="3.8"/>
+              <circle cx="100" cy="48" r="10" fill="#ffde3a" stroke="#2c241b" stroke-width="2.5"/>
+              <text x="100" y="52.5" text-anchor="middle" font-size="12" font-weight="900" fill="#8a5a00">¥</text>
+              <!-- Cheeks & Face -->
+              <ellipse cx="64" cy="108" rx="8" ry="5" fill="#ff9494" opacity="0.72"/>
+              <ellipse cx="136" cy="108" rx="8" ry="5" fill="#ff9494" opacity="0.72"/>
+              ${eyes}
+              <path d="M92 104 Q100 98 108 104 Q100 116 92 104 Z" fill="#ff8f1f" stroke="#2c241b" stroke-width="3"/>
+              <!-- Sparkle -->
+              <path d="M168 58 L171 66 L179 69 L171 72 L168 80 L165 72 L157 69 L165 66 Z" fill="#ffde3a" stroke="#d49b00" stroke-width="1"/>
+            </svg>`;
+        }
+
+        if (stageNum === 4) {
+          // Stage 4: King Piyo with Crown, Cape & Golden Scepter
+          return `
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="キングピヨ">
+              <ellipse cx="100" cy="180" rx="60" ry="11" fill="rgba(70,55,20,0.16)"/>
+              <!-- Royal Cape Behind -->
+              <path d="M46 116 L24 166 Q100 184 176 166 L154 116 Z" fill="#e63946" stroke="#2c241b" stroke-width="3.8" stroke-linejoin="round"/>
+              <!-- Feet -->
+              <path d="M78 164 L74 177 M122 164 L126 177" stroke="#f08a24" stroke-width="6" stroke-linecap="round"/>
+              <!-- Body -->
+              <path d="M46 114 C46 68 68 50 100 50 C132 50 154 68 154 114 C154 152 132 168 100 168 C68 168 46 152 46 114 Z" fill="#ffde3a" stroke="#2c241b" stroke-width="4"/>
+              <ellipse cx="100" cy="136" rx="35" ry="24" fill="#fff7c2"/>
+              <!-- Fluffy Royal Collar -->
+              <path d="M56 124 Q70 138 84 128 Q100 142 116 128 Q130 138 144 124 Q146 138 132 144 Q100 152 68 144 Q54 138 56 124 Z" fill="#ffffff" stroke="#2c241b" stroke-width="3"/>
+              <!-- Wings -->
+              <path d="M46 108 Q24 118 35 138 Q48 144 54 128" fill="#ffd017" stroke="#2c241b" stroke-width="3.8"/>
+              <path d="M154 108 Q174 100 168 126 Q158 136 148 124" fill="#ffd017" stroke="#2c241b" stroke-width="3.8"/>
+              <!-- Scepter -->
+              <line x1="168" y1="68" x2="162" y2="152" stroke="#c98500" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="169" cy="64" r="14" fill="#ffde3a" stroke="#2c241b" stroke-width="3"/>
+              <text x="169" y="70" text-anchor="middle" font-size="14" font-weight="900" fill="#8f5b00">¥</text>
+              <!-- Royal Crown -->
+              <path d="M68 58 L64 26 L86 42 L100 20 L114 42 L136 26 L132 58 Z" fill="#ffca18" stroke="#2c241b" stroke-width="3.6" stroke-linejoin="round"/>
+              <circle cx="100" cy="44" r="5" fill="#e63946"/>
+              <circle cx="80" cy="48" r="3.5" fill="#18b26b"/>
+              <circle cx="120" cy="48" r="3.5" fill="#2c7be5"/>
+              <!-- Face -->
+              <ellipse cx="64" cy="108" rx="8" ry="5" fill="#ff9494" opacity="0.72"/>
+              <ellipse cx="136" cy="108" rx="8" ry="5" fill="#ff9494" opacity="0.72"/>
+              ${eyes}
+              <path d="M92 104 Q100 98 108 104 Q100 116 92 104 Z" fill="#ff8f1f" stroke="#2c241b" stroke-width="3"/>
+            </svg>`;
+        }
+
+        // Stage 5: Legendary Golden Phoenix-Piyo
+        return `
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="ゴールデンピヨ">
+            <defs>
+              <radialGradient id="auraGrad_${uid}" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffde3a" stop-opacity="0.7"/>
+                <stop offset="100%" stop-color="#ffde3a" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="goldBody_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff49c"/>
+                <stop offset="45%" stop-color="#ffde3a"/>
+                <stop offset="100%" stop-color="#ffaa00"/>
+              </linearGradient>
+            </defs>
+            <!-- Radiant Aura -->
+            <circle cx="100" cy="108" r="82" fill="url(#auraGrad_${uid})"/>
+            <!-- Golden Halo -->
+            <ellipse cx="100" cy="22" rx="34" ry="8" fill="none" stroke="#ffbf00" stroke-width="4.5"/>
+            <!-- Majestic Wings -->
+            <path d="M52 106 Q12 68 18 112 Q10 132 38 140 Q48 142 56 126 Z" fill="#ffbf1f" stroke="#2c241b" stroke-width="3.6" stroke-linejoin="round"/>
+            <path d="M148 106 Q188 68 182 112 Q190 132 162 140 Q152 142 144 126 Z" fill="#ffbf1f" stroke="#2c241b" stroke-width="3.6" stroke-linejoin="round"/>
+            <!-- Shadow -->
+            <ellipse cx="100" cy="180" rx="54" ry="10" fill="rgba(160,110,0,0.2)"/>
+            <!-- Feet -->
+            <path d="M78 164 L74 176 M122 164 L126 176" stroke="#e67e00" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- Body -->
+            <path d="M48 114 C48 66 70 48 100 48 C130 48 152 66 152 114 C152 152 130 168 100 168 C70 168 48 152 48 114 Z" fill="url(#goldBody_${uid})" stroke="#2c241b" stroke-width="4"/>
+            <ellipse cx="100" cy="136" rx="34" ry="24" fill="#fffbe0"/>
+            <!-- Star Emblem on Chest -->
+            <polygon points="100,122 104,132 115,133 107,140 109,151 100,145 91,151 93,140 85,133 96,132" fill="#ff9500" stroke="#fff" stroke-width="1.5"/>
+            <!-- Crown -->
+            <path d="M72 54 L68 32 L86 44 L100 28 L114 44 L132 32 L128 54 Z" fill="#fff07a" stroke="#2c241b" stroke-width="3.4" stroke-linejoin="round"/>
+            <circle cx="100" cy="44" r="4.5" fill="#00c4ff"/>
+            <!-- Face -->
+            <ellipse cx="64" cy="108" rx="8" ry="5" fill="#ff8f8f" opacity="0.78"/>
+            <ellipse cx="136" cy="108" rx="8" ry="5" fill="#ff8f8f" opacity="0.78"/>
+            ${eyes}
+            <path d="M92 104 Q100 98 108 104 Q100 116 92 104 Z" fill="#ff7b00" stroke="#2c241b" stroke-width="3"/>
+            <!-- Floating Stars -->
+            <path d="M30 42 L33 50 L41 53 L33 56 L30 64 L27 56 L19 53 L27 50 Z" fill="#ffde3a" stroke="#d49500" stroke-width="1"/>
+            <path d="M172 40 L175 48 L183 51 L175 54 L172 62 L169 54 L161 51 L169 48 Z" fill="#ffde3a" stroke="#d49500" stroke-width="1"/>
+            <path d="M168 152 L170 158 L176 160 L170 162 L168 168 L166 162 L160 160 L166 158 Z" fill="#fff07a" stroke="#d49500" stroke-width="1"/>
+          </svg>`;
+      }
+
+      /* =========================================================
+       * Audio Chimes (Web Audio API, zero external dependencies)
+       * ========================================================= */
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!state.soundEnabled) return null;
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return null;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playTone(freq, startOffset, duration, type = "triangle", gainVal = 0.12) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime + startOffset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      const SFX = {
+        pop() {
+          playTone(580, 0, 0.09, "sine", 0.1);
+          playTone(760, 0.05, 0.1, "sine", 0.09);
+        },
+        chirp() {
+          playTone(880, 0, 0.07, "triangle", 0.1);
+          playTone(1180, 0.06, 0.09, "triangle", 0.1);
+        },
+        coin() {
+          playTone(987.77, 0, 0.11, "triangle", 0.14); // B5
+          playTone(1318.51, 0.09, 0.28, "triangle", 0.14); // E6
+        },
+        levelUp() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, i) => playTone(n, i * 0.09, 0.22, "triangle", 0.15));
+          playTone(1318.51, 0.38, 0.42, "sine", 0.14);
+        }
+      };
+
+      /* =========================================================
+       * Date & Format Helpers
+       * ========================================================= */
+      function toDateKey(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+        const d = String(dateObj.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseDateKey(key) {
+        const [y, m, d] = key.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function getTodayKey() {
+        return toDateKey(new Date());
+      }
+
+      function shiftDateKey(key, deltaDays) {
+        const dt = parseDateKey(key);
+        dt.setDate(dt.getDate() + deltaDays);
+        return toDateKey(dt);
+      }
+
+      function diffDays(keyA, keyB) {
+        const a = parseDateKey(keyA);
+        const b = parseDateKey(keyB);
+        return Math.round((b - a) / 86400000);
+      }
+
+      function formatJapaneseDate(key) {
+        const dt = parseDateKey(key);
+        const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+        return `${dt.getMonth() + 1}月${dt.getDate()}日(${weekdays[dt.getDay()]})`;
+      }
+
+      function formatYen(num) {
+        return Number(num || 0).toLocaleString("ja-JP");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      /* =========================================================
+       * State Management & Progression Calculation
+       * ========================================================= */
+      function createDefaultState() {
+        return {
+          version: 1,
+          dailyBudget: DEFAULT_BUDGET,
+          charName: "ピヨまる",
+          soundEnabled: true,
+          drafts: {},   // { "YYYY-MM-DD": [ { id, amount, memo, category, time } ] }
+          history: {}   // { "YYYY-MM-DD": { date, budget, expenses, totalExpense, saved, streakAtDay, bonusRate, earnedExp, confirmedAt } }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          return {
+            ...createDefaultState(),
+            ...parsed,
+            dailyBudget: Math.max(100, Number(parsed.dailyBudget) || DEFAULT_BUDGET),
+            drafts: parsed.drafts && typeof parsed.drafts === "object" ? parsed.drafts : {},
+            history: parsed.history && typeof parsed.history === "object" ? parsed.history : {}
+          };
+        } catch (err) {
+          console.warn("Failed to load saved state:", err);
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast("保存に失敗しました（ストレージ容量をご確認ください）");
+        }
+      }
+
+      function getLevelInfo(totalExp) {
+        // Stage 1: 0 - 1499 (Lv1)
+        // Stage 2: 1500 - 4999 (Lv2)
+        // Stage 3: 5000 - 11999 (Lv3)
+        // Stage 4: 12000 - 24999 (Lv4)
+        // Stage 5: 25000+ (Lv5, then +15000 per level)
+        if (totalExp < 1500) {
+          return { level: 1, stage: STAGES[0], currentInLevel: totalExp, neededForNext: 1500, nextEvoRemaining: 1500 - totalExp };
+        }
+        if (totalExp < 5000) {
+          return { level: 2, stage: STAGES[1], currentInLevel: totalExp - 1500, neededForNext: 3500, nextEvoRemaining: 5000 - totalExp };
+        }
+        if (totalExp < 12000) {
+          return { level: 3, stage: STAGES[2], currentInLevel: totalExp - 5000, neededForNext: 7000, nextEvoRemaining: 12000 - totalExp };
+        }
+        if (totalExp < 25000) {
+          return { level: 4, stage: STAGES[3], currentInLevel: totalExp - 12000, neededForNext: 13000, nextEvoRemaining: 25000 - totalExp };
+        }
+        const extraExp = totalExp - 25000;
+        const extraLevels = Math.floor(extraExp / 15000);
+        const level = 5 + extraLevels;
+        const currentInLevel = extraExp % 15000;
+        return { level, stage: STAGES[4], currentInLevel, neededForNext: 15000, nextEvoRemaining: 0 };
+      }
+
+      function computeProgress() {
+        const sortedDates = Object.keys(state.history).sort();
+        let runningStreak = 0;
+        let maxStreak = 0;
+        let prevDate = null;
+        let prevPositive = false;
+        let totalExp = 0;
+        let totalSaved = 0;
+        let positiveDays = 0;
+
+        for (const dateKey of sortedDates) {
+          const rec = state.history[dateKey];
+          const saved = rec.budget - rec.totalExpense;
+          rec.saved = saved;
+
+          if (saved > 0) {
+            if (prevDate && prevPositive && diffDays(prevDate, dateKey) === 1) {
+              runningStreak += 1;
+            } else {
+              runningStreak = 1;
+            }
+            const bonusRate = Math.min((runningStreak - 1) * 0.1, 0.5);
+            const earnedExp = Math.round(saved * (1 + bonusRate));
+            rec.streakAtDay = runningStreak;
+            rec.bonusRate = bonusRate;
+            rec.earnedExp = earnedExp;
+            totalExp += earnedExp;
+            totalSaved += saved;
+            positiveDays += 1;
+            if (runningStreak > maxStreak) maxStreak = runningStreak;
+            prevPositive = true;
+          } else {
+            runningStreak = 0;
+            rec.streakAtDay = 0;
+            rec.bonusRate = 0;
+            rec.earnedExp = 0;
+            prevPositive = false;
+          }
+          prevDate = dateKey;
+        }
+
+        // Current active streak (must include today or yesterday to stay alive)
+        let currentStreak = 0;
+        const todayKey = getTodayKey();
+        if (sortedDates.length > 0) {
+          const latestKey = sortedDates[sortedDates.length - 1];
+          const latestRec = state.history[latestKey];
+          const gap = diffDays(latestKey, todayKey);
+          if (latestRec.saved > 0 && gap >= 0 && gap <= 1) {
+            currentStreak = latestRec.streakAtDay;
+          }
+        }
+
+        const levelInfo = getLevelInfo(totalExp);
+        const avgSave = sortedDates.length > 0 ? Math.round(totalSaved / sortedDates.length) : 0;
+
+        return {
+          totalExp,
+          totalSaved,
+          totalDays: sortedDates.length,
+          positiveDays,
+          currentStreak,
+          maxStreak,
+          avgSave,
+          levelInfo,
+          sortedDates
+        };
+      }
+
+      // Preview what EXP/streak would be earned if activeDateKey is confirmed right now
+      function previewConfirm(dateKey, budget, totalExpense) {
+        const saved = budget - totalExpense;
+        if (saved <= 0) {
+          return { saved, projectedStreak: 0, bonusRate: 0, earnedExp: 0 };
+        }
+        const prevKey = shiftDateKey(dateKey, -1);
+        const prevRec = state.history[prevKey];
+        const prevStreak = prevRec && prevRec.saved > 0 ? prevRec.streakAtDay : 0;
+        const projectedStreak = prevStreak + 1;
+        const bonusRate = Math.min((projectedStreak - 1) * 0.1, 0.5);
+        const earnedExp = Math.round(saved * (1 + bonusRate));
+        return { saved, projectedStreak, bonusRate, earnedExp };
+      }
+
+      function getExpensesForDate(dateKey) {
+        if (state.drafts[dateKey]) return state.drafts[dateKey];
+        if (state.history[dateKey]) return state.history[dateKey].expenses || [];
+        return [];
+      }
+
+      function getBudgetForDate(dateKey) {
+        // If confirmed and not edited, keep its recorded budget; if today or unconfirmed, use current dailyBudget
+        if (state.history[dateKey] && !state.drafts[dateKey]) {
+          return state.history[dateKey].budget;
+        }
+        return state.dailyBudget;
+      }
+
+      function isDateDirty(dateKey) {
+        return Boolean(state.history[dateKey] && state.drafts[dateKey]);
+      }
+
+      /* =========================================================
+       * Confetti Effect
+       * ========================================================= */
+      function launchConfetti(big = false) {
+        const canvas = document.getElementById("confettiCanvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const colors = ["#ffde3a", "#13a864", "#ff9500", "#ff6b6b", "#4e9af1", "#ffffff"];
+        const count = big ? 110 : 65;
+        const pieces = Array.from({ length: count }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 140,
+          w: 7 + Math.random() * 7,
+          h: 5 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4,
+          vy: 3 + Math.random() * 4.5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2
+        }));
+
+        let frame = 0;
+        const maxFrames = big ? 150 : 105;
+
+        function step() {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const p of pieces) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.08;
+            p.rot += p.vrot;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.globalAlpha = Math.max(0, 1 - frame / maxFrames);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+          if (frame < maxFrames) {
+            requestAnimationFrame(step);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      /* =========================================================
+       * UI Toast Helper
+       * ========================================================= */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      /* =========================================================
+       * Runtime UI State
+       * ========================================================= */
+      let state = loadState();
+      let activeDateKey = getTodayKey();
+      let selectedCategory = CATEGORIES[0].id;
+      let activeTab = "home";
+      let calViewDate = new Date();
+      let selectedCalKey = null;
+      let pendingDeleteDateKey = null;
+      let customSpeechOverride = null;
+
+      /* =========================================================
+       * Render Functions
+       * ========================================================= */
+      function pickSpeechLine(progress, remaining) {
+        if (customSpeechOverride) return customSpeechOverride;
+        const stage = progress.levelInfo.stage;
+        if (remaining < 0) {
+          return stage.lines.over[0];
+        }
+        if (remaining === 0) {
+          return stage.lines.zero[0];
+        }
+        if (progress.currentStreak >= 2) {
+          const list = stage.lines.streak;
+          const idx = progress.currentStreak % list.length;
+          return list[idx].replace("{n}", String(progress.currentStreak));
+        }
+        const list = stage.lines.positive;
+        const seed = parseDateKey(activeDateKey).getDate() + progress.totalDays;
+        return list[seed % list.length];
+      }
+
+      function renderHeader(progress) {
+        const streakEl = document.getElementById("headerStreak");
+        streakEl.textContent = `🔥 連続${progress.currentStreak}日`;
+        streakEl.classList.toggle("active", progress.currentStreak >= 1);
+
+        const soundBtn = document.getElementById("soundQuickBtn");
+        soundBtn.textContent = state.soundEnabled ? "🔊" : "🔇";
+        document.getElementById("soundToggleInput").checked = state.soundEnabled;
+      }
+
+      function renderUnconfirmedBanner() {
+        const todayKey = getTodayKey();
+        const unconfirmedKeys = Object.keys(state.drafts)
+          .filter((k) => k < todayKey && state.drafts[k].length > 0 && !state.history[k])
+          .sort();
+
+        const banner = document.getElementById("unconfirmedBanner");
+        if (unconfirmedKeys.length > 0 && activeDateKey !== unconfirmedKeys[0]) {
+          const target = unconfirmedKeys[0];
+          document.getElementById("unconfirmedText").textContent = `📝 ${formatJapaneseDate(target)} の収支が未確定です`;
+          document.getElementById("goUnconfirmedBtn").dataset.date = target;
+          banner.classList.add("show");
+        } else {
+          banner.classList.remove("show");
+        }
+      }
+
+      function renderHome(progress) {
+        const todayKey = getTodayKey();
+        const isToday = activeDateKey === todayKey;
+        const confirmedRec = state.history[activeDateKey];
+        const dirty = isDateDirty(activeDateKey);
+
+        // Date bar
+        document.getElementById("activeDateLabel").textContent = formatJapaneseDate(activeDateKey);
+        const tag = document.getElementById("activeDateTag");
+        if (confirmedRec && !dirty) {
+          tag.textContent = "確定済み ✓";
+          tag.className = "date-tag confirmed";
+        } else if (isToday) {
+          tag.textContent = "今日";
+          tag.className = "date-tag";
+        } else {
+          tag.textContent = "過去の日";
+          tag.className = "date-tag past";
+        }
+        document.getElementById("nextDateBtn").disabled = activeDateKey >= todayKey;
+
+        renderUnconfirmedBanner();
+
+        // Budget calculations
+        const expenses = getExpensesForDate(activeDateKey);
+        const budget = getBudgetForDate(activeDateKey);
+        const totalSpent = expenses.reduce((sum, item) => sum + item.amount, 0);
+        const remaining = budget - totalSpent;
+
+        // Budget card
+        const budgetCard = document.getElementById("budgetCard");
+        budgetCard.classList.toggle("is-over", remaining < 0);
+        document.getElementById("budgetCardLabel").textContent = isToday
+          ? "今日の残り予算"
+          : `${formatJapaneseDate(activeDateKey)} の残り予算`;
+        document.getElementById("miniTotalSaved").textContent = `累計 ¥${formatYen(progress.totalSaved)} セーブ`;
+
+        const badge = document.getElementById("remainingBadge");
+        const amountEl = document.getElementById("remainingAmount");
+        if (remaining > 0) {
+          badge.className = "remaining-badge positive";
+          badge.textContent = `✨ ＋${formatYen(remaining)}円 セーブ！`;
+          amountEl.className = "remaining-amount positive tabular";
+          amountEl.innerHTML = `+${formatYen(remaining)}<span class="remaining-unit">円</span>`;
+        } else if (remaining === 0) {
+          badge.className = "remaining-badge zero";
+          badge.textContent = "🎯 ピッタリ予算どおり！";
+          amountEl.className = "remaining-amount tabular";
+          amountEl.innerHTML = `0<span class="remaining-unit">円</span>`;
+        } else {
+          badge.className = "remaining-badge negative";
+          badge.textContent = `💦 ${formatYen(Math.abs(remaining))}円 オーバー`;
+          amountEl.className = "remaining-amount negative tabular";
+          amountEl.innerHTML = `-${formatYen(Math.abs(remaining))}<span class="remaining-unit">円</span>`;
+        }
+
+        const ratio = budget > 0 ? Math.max(0, Math.min(100, (remaining / budget) * 100)) : 0;
+        const fill = document.getElementById("budgetProgressFill");
+        fill.style.width = `${remaining < 0 ? 100 : ratio}%`;
+        fill.className = "progress-fill" + (remaining < 0 ? " over" : ratio <= 25 ? " warn" : "");
+
+        document.getElementById("metaBudget").textContent = `¥${formatYen(budget)}`;
+        document.getElementById("metaSpent").textContent = `¥${formatYen(totalSpent)}`;
+
+        // Character stage
+        const { level, stage, currentInLevel, neededForNext, nextEvoRemaining } = progress.levelInfo;
+        document.getElementById("charLevelBadge").textContent = `Lv.${level} ${stage.title}`;
+        document.getElementById("charNameLabel").textContent = state.charName || "ピヨまる";
+        document.getElementById("charSpeech").textContent = pickSpeechLine(progress, remaining);
+
+        const mood = remaining < 0 ? "over" : remaining > 0 ? "happy" : "normal";
+        document.getElementById("charSvgWrap").innerHTML = renderCharacterSVG(stage.stage, mood);
+
+        const expPct = Math.min(100, Math.round((currentInLevel / neededForNext) * 100));
+        document.getElementById("expNumbers").textContent = `${formatYen(currentInLevel)} / ${formatYen(neededForNext)}`;
+        document.getElementById("expBarFill").style.width = `${expPct}%`;
+        document.getElementById("nextEvoText").textContent =
+          nextEvoRemaining > 0
+            ? `次の進化まで あと ${formatYen(nextEvoRemaining)} EXP`
+            : `次のレベルまで あと ${formatYen(neededForNext - currentInLevel)} EXP`;
+        document.getElementById("totalExpText").textContent = `累計 ${formatYen(progress.totalExp)} EXP`;
+
+        // Confirm Card
+        const confirmCard = document.getElementById("confirmCard");
+        const confirmPreview = document.getElementById("confirmPreview");
+        const confirmBtn = document.getElementById("confirmDayBtn");
+
+        if (confirmedRec && !dirty) {
+          confirmCard.classList.add("done");
+          const savedMsg = confirmedRec.saved > 0
+            ? `<strong>+${formatYen(confirmedRec.saved)}円セーブ</strong>（+${formatYen(confirmedRec.earnedExp)} EXP 獲得！）`
+            : confirmedRec.saved === 0
+            ? `予算ピッタリで確定しました！`
+            : `${formatYen(Math.abs(confirmedRec.saved))}円オーバーで記録しました`;
+          confirmPreview.innerHTML = `✅ ${isToday ? "今日" : formatJapaneseDate(activeDateKey)}の収支は確定済み！<br/>${savedMsg}`;
+          confirmBtn.className = "btn btn-outline btn-sm";
+          confirmBtn.innerHTML = `<span>✏️ 支出を修正・追加する</span>`;
+          confirmBtn.dataset.mode = "reopen";
+        } else {
+          confirmCard.classList.remove("done");
+          const prev = previewConfirm(activeDateKey, budget, totalSpent);
+          if (prev.saved > 0) {
+            const bonusText = prev.bonusRate > 0 ? `（連続${prev.projectedStreak}日ボーナス +${Math.round(prev.bonusRate * 100)}%！）` : "";
+            confirmPreview.innerHTML = `今確定すると <strong>+${formatYen(prev.earnedExp)} EXP</strong> ゲット！${bonusText}`;
+          } else {
+            confirmPreview.innerHTML = `マイナスでも記録しておくとふりかえりに役立ちます✨`;
+          }
+          confirmBtn.className = "btn btn-save";
+          confirmBtn.innerHTML = dirty
+            ? `<span>✨ 変更内容で再確定する</span>`
+            : `<span>✨ ${isToday ? "今日" : "この日"}の収支を確定してEXPをもらう</span>`;
+          confirmBtn.dataset.mode = "confirm";
+        }
+
+        // Show single-day delete button whenever this date has any confirmed record or expenses
+        const deleteDayBtn = document.getElementById("deleteActiveDayBtn");
+        const hasAnyDataForDay = Boolean(confirmedRec) || expenses.length > 0 || Boolean(state.drafts[activeDateKey]);
+        deleteDayBtn.style.display = hasAnyDataForDay ? "inline-flex" : "none";
+        deleteDayBtn.innerHTML = `<span>🗑️ ${isToday ? "今日" : formatJapaneseDate(activeDateKey)}のデータを丸ごと削除</span>`;
+
+        // Expense list
+        document.getElementById("expenseListTitle").textContent = isToday
+          ? "🧾 今日の支出リスト"
+          : `🧾 ${formatJapaneseDate(activeDateKey)} の支出リスト`;
+        document.getElementById("expenseCountBadge").textContent = `${expenses.length}件`;
+
+        const listEl = document.getElementById("expenseList");
+        if (expenses.length === 0) {
+          listEl.innerHTML = `<div class="empty-state">まだ支出の記録がありません🎉<br/>ノーマネーデーも大チャンス！</div>`;
+        } else {
+          listEl.innerHTML = expenses
+            .slice()
+            .reverse()
+            .map((item) => {
+              const cat = CATEGORIES.find((c) => c.id === item.category) || CATEGORIES[CATEGORIES.length - 1];
+              return `
+                <div class="expense-item">
+                  <div class="expense-left">
+                    <div class="expense-icon" aria-hidden="true">${cat.emoji}</div>
+                    <div class="expense-info">
+                      <div class="expense-memo">${escapeHtml(item.memo || cat.label)}</div>
+                      <div class="expense-meta">${cat.label}${item.time ? ` ・ ${item.time}` : ""}</div>
+                    </div>
+                  </div>
+                  <div class="expense-right">
+                    <span class="expense-price tabular">¥${formatYen(item.amount)}</span>
+                    <button class="del-btn" type="button" data-del-id="${escapeHtml(item.id)}" aria-label="削除" title="削除">×</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+        }
+      }
+
+      function renderCategories() {
+        const grid = document.getElementById("categoryGrid");
+        grid.innerHTML = CATEGORIES.map(
+          (cat) => `
+            <button
+              type="button"
+              class="cat-chip ${cat.id === selectedCategory ? "selected" : ""}"
+              data-cat="${cat.id}"
+              role="radio"
+              aria-checked="${cat.id === selectedCategory}"
+            >
+              <span class="cat-emoji">${cat.emoji}</span>
+              <span>${cat.label}</span>
+            </button>
+          `
+        ).join("");
+      }
+
+      function renderHistory(progress) {
+        // Total Saved Hero
+        document.getElementById("totalSavedBig").textContent = `¥${formatYen(progress.totalSaved)}`;
+        document.getElementById("totalSavedPhrase").textContent = `これまで合計 ${formatYen(progress.totalSaved)}円 セーブ！`;
+        document.getElementById("statDays").textContent = `${progress.totalDays}日`;
+        document.getElementById("statMaxStreak").textContent = `${progress.maxStreak}日`;
+        document.getElementById("statAvgSave").textContent = `¥${formatYen(progress.avgSave)}`;
+
+        // Evolution Zukan
+        const currentStageNum = progress.levelInfo.stage.stage;
+        document.getElementById("zukanProgress").textContent = `${currentStageNum} / ${STAGES.length}`;
+        document.getElementById("zukanStrip").innerHTML = STAGES.map((st) => {
+          const unlocked = currentStageNum >= st.stage;
+          const isCurrent = currentStageNum === st.stage;
+          return `
+            <div class="zukan-slot ${unlocked ? "unlocked" : ""} ${isCurrent ? "current" : ""}">
+              <div class="zukan-thumb">${renderCharacterSVG(st.stage, "happy")}</div>
+              <div class="zukan-name">${unlocked ? st.title : "？？？"}</div>
+              <div class="zukan-lv">Lv.${st.minLevel}${st.stage === 5 ? "+" : ""}</div>
+            </div>
+          `;
+        }).join("");
+
+        // Calendar
+        renderCalendar();
+
+        // History list (newest first)
+        const listEl = document.getElementById("historyList");
+        const datesDesc = progress.sortedDates.slice().reverse();
+        document.getElementById("historyCountBadge").textContent = `${datesDesc.length}件`;
+
+        if (datesDesc.length === 0) {
+          listEl.innerHTML = `<div class="empty-state">まだ確定した記録がありません。<br/>ホーム画面で「収支を確定」するとここに貯まります！</div>`;
+          return;
+        }
+
+        listEl.innerHTML = datesDesc
+          .map((dateKey) => {
+            const rec = state.history[dateKey];
+            const pillClass = rec.saved > 0 ? "positive" : rec.saved < 0 ? "negative" : "zero";
+            const pillText =
+              rec.saved > 0
+                ? `+¥${formatYen(rec.saved)} セーブ`
+                : rec.saved < 0
+                ? `-¥${formatYen(Math.abs(rec.saved))}`
+                : "ピッタリ ¥0";
+            const isExpanded = selectedCalKey === dateKey;
+            const detailRows =
+              rec.expenses && rec.expenses.length > 0
+                ? rec.expenses
+                    .map((e) => {
+                      const cat = CATEGORIES.find((c) => c.id === e.category) || CATEGORIES[CATEGORIES.length - 1];
+                      return `<div class="history-detail-row"><span>${cat.emoji} ${escapeHtml(e.memo || cat.label)}</span><span class="tabular">¥${formatYen(e.amount)}</span></div>`;
+                    })
+                    .join("")
+                : `<div class="history-detail-row"><span>🎉 支出ゼロ（ノーマネーデー！）</span><span>¥0</span></div>`;
+
+            return `
+              <div class="history-card ${isExpanded ? "expanded" : ""}" data-history-date="${dateKey}">
+                <div class="history-card-top">
+                  <div class="history-date">${formatJapaneseDate(dateKey)}</div>
+                  <div class="history-save-pill ${pillClass} tabular">${pillText}</div>
+                </div>
+                <div class="history-card-meta tabular">
+                  <span>予算 ¥${formatYen(rec.budget)}</span>
+                  <span>支出 ¥${formatYen(rec.totalExpense)}</span>
+                  <span class="history-exp">⭐ +${formatYen(rec.earnedExp)} EXP</span>
+                  ${rec.streakAtDay >= 2 ? `<span>🔥 ${rec.streakAtDay}日連続</span>` : ""}
+                </div>
+                <div class="history-details">
+                  ${detailRows}
+                  <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
+                    <button type="button" class="btn btn-danger btn-sm" data-delete-history-date="${dateKey}" style="width: auto; padding: 6px 12px; font-size: 12px;">
+                      🗑️ この日の記録を削除
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderCalendar() {
+        const year = calViewDate.getFullYear();
+        const month = calViewDate.getMonth();
+        document.getElementById("calMonthLabel").textContent = `${year}年${month + 1}月`;
+
+        const firstDayOfWeek = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const todayKey = getTodayKey();
+
+        let html = "";
+        for (let i = 0; i < firstDayOfWeek; i++) {
+          html += `<div class="cal-cell empty"></div>`;
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+          const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const rec = state.history[key];
+          let cls = "cal-cell";
+          let stamp = "";
+          if (key === todayKey) cls += " today";
+          if (rec) {
+            if (rec.saved > 0) {
+              cls += " positive";
+              stamp = "🪙";
+            } else if (rec.saved === 0) {
+              cls += " zero";
+              stamp = "🎯";
+            } else {
+              cls += " negative";
+              stamp = "💦";
+            }
+          }
+          if (selectedCalKey === key) cls += " selected";
+          html += `<button type="button" class="${cls}" data-cal-date="${key}"><span>${day}</span><span class="cal-stamp">${stamp}</span></button>`;
+        }
+        document.getElementById("calGrid").innerHTML = html;
+      }
+
+      function renderSettings() {
+        document.getElementById("budgetSettingInput").value = state.dailyBudget;
+        document.getElementById("charNameInput").value = state.charName || "ピヨまる";
+        document.getElementById("soundToggleInput").checked = state.soundEnabled;
+
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.budget) === state.dailyBudget);
+        });
+      }
+
+      function renderAll() {
+        const progress = computeProgress();
+        renderHeader(progress);
+        renderHome(progress);
+        renderHistory(progress);
+        renderSettings();
+      }
+
+      /* =========================================================
+       * Actions
+       * ========================================================= */
+      function ensureDraftForActiveDate() {
+        if (!state.drafts[activeDateKey]) {
+          if (state.history[activeDateKey]) {
+            // Clone confirmed expenses so user can edit and re-confirm cleanly
+            state.drafts[activeDateKey] = (state.history[activeDateKey].expenses || []).map((e) => ({ ...e }));
+          } else {
+            state.drafts[activeDateKey] = [];
+          }
+        }
+      }
+
+      function addExpense(amount, memo) {
+        ensureDraftForActiveDate();
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        const cat = CATEGORIES.find((c) => c.id === selectedCategory) || CATEGORIES[0];
+        state.drafts[activeDateKey].push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          amount,
+          memo: memo.trim() || cat.label,
+          category: selectedCategory,
+          time: timeStr
+        });
+        customSpeechOverride = null;
+        saveState();
+        SFX.pop();
+        renderAll();
+        showToast(`¥${formatYen(amount)}（${memo.trim() || cat.label}）を記録しました`);
+      }
+
+      function deleteExpense(id) {
+        ensureDraftForActiveDate();
+        state.drafts[activeDateKey] = state.drafts[activeDateKey].filter((e) => e.id !== id);
+        customSpeechOverride = null;
+        saveState();
+        renderAll();
+        showToast("支出を削除しました");
+      }
+
+      function openDeleteDayModal(dateKey) {
+        pendingDeleteDateKey = dateKey;
+        document.getElementById("deleteDayModalTitle").textContent = `${formatJapaneseDate(dateKey)} を削除しますか？`;
+        document.getElementById("deleteDayModalMessage").textContent =
+          `${formatJapaneseDate(dateKey)} の支出と確定記録をすべて削除します。獲得EXP・累計セーブ額・連続日数も自動で再計算されます。`;
+        document.getElementById("deleteDayModal").classList.add("open");
+      }
+
+      function executeDeleteDay() {
+        if (!pendingDeleteDateKey) return;
+        const target = pendingDeleteDateKey;
+        delete state.history[target];
+        delete state.drafts[target];
+        if (selectedCalKey === target) selectedCalKey = null;
+        pendingDeleteDateKey = null;
+        customSpeechOverride = null;
+        document.getElementById("deleteDayModal").classList.remove("open");
+        saveState();
+        renderAll();
+        showToast(`${formatJapaneseDate(target)} のデータを丸ごと削除しました`);
+      }
+
+      function confirmActiveDay() {
+        const beforeProgress = computeProgress();
+        const beforeLevel = beforeProgress.levelInfo.level;
+        const beforeStage = beforeProgress.levelInfo.stage.stage;
+
+        const expenses = getExpensesForDate(activeDateKey).map((e) => ({ ...e }));
+        const budget = state.dailyBudget;
+        const totalExpense = expenses.reduce((s, e) => s + e.amount, 0);
+
+        state.history[activeDateKey] = {
+          date: activeDateKey,
+          budget,
+          expenses,
+          totalExpense,
+          saved: budget - totalExpense,
+          streakAtDay: 0,
+          bonusRate: 0,
+          earnedExp: 0,
+          confirmedAt: new Date().toISOString()
+        };
+        delete state.drafts[activeDateKey];
+
+        const afterProgress = computeProgress();
+        saveState();
+        customSpeechOverride = null;
+        renderAll();
+
+        const rec = state.history[activeDateKey];
+        const afterLevel = afterProgress.levelInfo.level;
+        const afterStage = afterProgress.levelInfo.stage.stage;
+        const leveledUp = afterLevel > beforeLevel;
+        const evolved = afterStage > beforeStage;
+
+        if (leveledUp || evolved) {
+          SFX.levelUp();
+          launchConfetti(true);
+        } else if (rec.saved > 0) {
+          SFX.coin();
+          launchConfetti(false);
+        } else {
+          SFX.pop();
+        }
+
+        openResultModal({
+          rec,
+          afterProgress,
+          leveledUp,
+          evolved
+        });
+      }
+
+      function openResultModal({ rec, afterProgress, leveledUp, evolved }) {
+        const badge = document.getElementById("resultModalBadge");
+        const title = document.getElementById("resultModalTitle");
+        const charBox = document.getElementById("resultModalChar");
+        const msg = document.getElementById("resultModalMessage");
+        const stats = document.getElementById("resultModalStats");
+
+        const { level, stage } = afterProgress.levelInfo;
+        const mood = rec.saved < 0 ? "over" : "happy";
+        charBox.innerHTML = renderCharacterSVG(stage.stage, mood);
+
+        if (evolved) {
+          badge.textContent = "🎉 しんか達成！！";
+          title.textContent = `${stage.title}（Lv.${level}）に進化！`;
+          msg.textContent = `${state.charName}が新しい姿にパワーアップしたよ！✨`;
+        } else if (leveledUp) {
+          badge.textContent = "⭐ LEVEL UP!";
+          title.textContent = `Lv.${level} にレベルアップ！`;
+          msg.textContent = `コツコツ節約の成果だね！すごいよ！`;
+        } else if (rec.saved > 0) {
+          badge.textContent = "✨ プラスで終了！";
+          title.textContent = `+${formatYen(rec.saved)}円 セーブ！`;
+          msg.textContent = rec.streakAtDay >= 2
+            ? `🔥 連続${rec.streakAtDay}日プラス達成！絶好調だね！`
+            : `おつかれさま！経験値がたまったよ！`;
+        } else if (rec.saved === 0) {
+          badge.textContent = "🎯 予算ピッタリ！";
+          title.textContent = "収支を確定しました";
+          msg.textContent = "ムダなく使い切ったね！明日はプラスを目指そう！";
+        } else {
+          badge.textContent = "📝 記録おつかれさま！";
+          title.textContent = "収支を確定しました";
+          msg.textContent = "ちゃんと記録できてえらい！明日またプラスを狙おうね！";
+        }
+
+        const bonusLine =
+          rec.bonusRate > 0
+            ? `<div class="modal-stat-line"><span>🔥 連続ボーナス（${rec.streakAtDay}日）</span><strong style="color: var(--exp);">+${Math.round(rec.bonusRate * 100)}%</strong></div>`
+            : "";
+
+        stats.innerHTML = `
+          <div class="modal-stat-line"><span>📅 日付</span><strong>${formatJapaneseDate(rec.date)}</strong></div>
+          <div class="modal-stat-line"><span>💰 節約額</span><strong style="color: ${rec.saved >= 0 ? "var(--save-deep)" : "var(--over)"};">${rec.saved >= 0 ? "+" : "-"}${formatYen(Math.abs(rec.saved))}円</strong></div>
+          ${bonusLine}
+          <div class="modal-stat-line"><span>⭐ 獲得EXP</span><strong style="color: #c76e00;">+${formatYen(rec.earnedExp)} EXP</strong></div>
+          <div class="modal-stat-line"><span>🏆 累計セーブ額</span><strong>¥${formatYen(afterProgress.totalSaved)}</strong></div>
+        `;
+
+        document.getElementById("resultModal").classList.add("open");
+      }
+
+      function tapCharacter() {
+        const progress = computeProgress();
+        const wrap = document.getElementById("charSvgWrap");
+        wrap.classList.remove("bounce");
+        void wrap.offsetWidth;
+        wrap.classList.add("bounce");
+
+        SFX.chirp();
+
+        const arena = document.getElementById("charArena");
+        const heart = document.createElement("span");
+        heart.className = "floating-heart";
+        const icons = ["💛", "✨", "🪙", "⭐"];
+        heart.textContent = icons[Math.floor(Math.random() * icons.length)];
+        heart.style.left = `${40 + Math.random() * 20}%`;
+        heart.style.top = `${28 + Math.random() * 14}%`;
+        arena.appendChild(heart);
+        setTimeout(() => heart.remove(), 860);
+
+        const tapLines = progress.levelInfo.stage.lines.tap;
+        customSpeechOverride = tapLines[Math.floor(Math.random() * tapLines.length)];
+        document.getElementById("charSpeech").textContent = customSpeechOverride;
+      }
+
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        document.getElementById(`tab-${tabName}`).classList.add("active");
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === tabName);
+        });
+        window.scrollTo(0, 0);
+        if (tabName === "history") {
+          renderHistory(computeProgress());
+        }
+      }
+
+      /* =========================================================
+       * Event Listeners
+       * ========================================================= */
+      function bindEvents() {
+        // Bottom Nav
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        });
+
+        // Header sound quick toggle
+        document.getElementById("soundQuickBtn").addEventListener("click", () => {
+          state.soundEnabled = !state.soundEnabled;
+          saveState();
+          renderHeader(computeProgress());
+          showToast(state.soundEnabled ? "効果音をオンにしました" : "効果音をオフにしました");
+        });
+
+        // Date navigation
+        document.getElementById("prevDateBtn").addEventListener("click", () => {
+          activeDateKey = shiftDateKey(activeDateKey, -1);
+          customSpeechOverride = null;
+          renderHome(computeProgress());
+        });
+
+        document.getElementById("nextDateBtn").addEventListener("click", () => {
+          if (activeDateKey < getTodayKey()) {
+            activeDateKey = shiftDateKey(activeDateKey, 1);
+            customSpeechOverride = null;
+            renderHome(computeProgress());
+          }
+        });
+
+        // Unconfirmed past day banner
+        document.getElementById("goUnconfirmedBtn").addEventListener("click", (e) => {
+          const target = e.currentTarget.dataset.date;
+          if (target) {
+            activeDateKey = target;
+            customSpeechOverride = null;
+            renderHome(computeProgress());
+          }
+        });
+
+        // Character tap
+        const arena = document.getElementById("charArena");
+        arena.addEventListener("click", tapCharacter);
+        arena.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            tapCharacter();
+          }
+        });
+
+        // Category selection
+        document.getElementById("categoryGrid").addEventListener("click", (e) => {
+          const chip = e.target.closest(".cat-chip");
+          if (!chip) return;
+          selectedCategory = chip.dataset.cat;
+          renderCategories();
+        });
+
+        // Quick amount chips
+        document.querySelectorAll(".quick-amt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const input = document.getElementById("expenseAmount");
+            const current = Number(input.value) || 0;
+            input.value = current + Number(btn.dataset.add);
+            input.focus();
+          });
+        });
+
+        // Expense submit
+        document.getElementById("expenseForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const amountInput = document.getElementById("expenseAmount");
+          const memoInput = document.getElementById("expenseMemo");
+          const amount = Math.floor(Number(amountInput.value));
+          if (!amount || amount <= 0) {
+            showToast("1円以上の金額を入力してください");
+            amountInput.focus();
+            return;
+          }
+          addExpense(amount, memoInput.value);
+          amountInput.value = "";
+          memoInput.value = "";
+        });
+
+        // Delete expense item
+        document.getElementById("expenseList").addEventListener("click", (e) => {
+          const btn = e.target.closest(".del-btn");
+          if (!btn) return;
+          deleteExpense(btn.dataset.delId);
+        });
+
+        // Confirm day button
+        document.getElementById("confirmDayBtn").addEventListener("click", (e) => {
+          const mode = e.currentTarget.dataset.mode;
+          if (mode === "reopen") {
+            ensureDraftForActiveDate();
+            saveState();
+            renderHome(computeProgress());
+            showToast("編集モードにしました。修正後に再確定できます");
+            return;
+          }
+          confirmActiveDay();
+        });
+
+        // Close result modal
+        document.getElementById("closeResultModalBtn").addEventListener("click", () => {
+          document.getElementById("resultModal").classList.remove("open");
+        });
+        document.getElementById("resultModal").addEventListener("click", (e) => {
+          if (e.target.id === "resultModal") {
+            document.getElementById("resultModal").classList.remove("open");
+          }
+        });
+
+        // History calendar navigation
+        document.getElementById("calPrevBtn").addEventListener("click", () => {
+          calViewDate.setMonth(calViewDate.getMonth() - 1);
+          renderCalendar();
+        });
+        document.getElementById("calNextBtn").addEventListener("click", () => {
+          calViewDate.setMonth(calViewDate.getMonth() + 1);
+          renderCalendar();
+        });
+
+        document.getElementById("calGrid").addEventListener("click", (e) => {
+          const cell = e.target.closest("[data-cal-date]");
+          if (!cell) return;
+          const dateKey = cell.dataset.calDate;
+          if (state.history[dateKey]) {
+            selectedCalKey = selectedCalKey === dateKey ? null : dateKey;
+            renderHistory(computeProgress());
+            const targetCard = document.querySelector(`[data-history-date="${dateKey}"]`);
+            if (targetCard && selectedCalKey) {
+              targetCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          } else if (dateKey <= getTodayKey()) {
+            activeDateKey = dateKey;
+            switchTab("home");
+            renderHome(computeProgress());
+            showToast(`${formatJapaneseDate(dateKey)} の画面を開きました`);
+          }
+        });
+
+        // Delete active day button (Home)
+        document.getElementById("deleteActiveDayBtn").addEventListener("click", () => {
+          openDeleteDayModal(activeDateKey);
+        });
+
+        // Delete single day confirmation modal
+        document.getElementById("cancelDeleteDayBtn").addEventListener("click", () => {
+          pendingDeleteDateKey = null;
+          document.getElementById("deleteDayModal").classList.remove("open");
+        });
+        document.getElementById("deleteDayModal").addEventListener("click", (e) => {
+          if (e.target.id === "deleteDayModal") {
+            pendingDeleteDateKey = null;
+            document.getElementById("deleteDayModal").classList.remove("open");
+          }
+        });
+        document.getElementById("confirmDeleteDayBtn").addEventListener("click", executeDeleteDay);
+
+        // Expand/collapse history card or delete specific history day
+        document.getElementById("historyList").addEventListener("click", (e) => {
+          const delBtn = e.target.closest("[data-delete-history-date]");
+          if (delBtn) {
+            e.stopPropagation();
+            openDeleteDayModal(delBtn.dataset.deleteHistoryDate);
+            return;
+          }
+          const card = e.target.closest(".history-card");
+          if (!card) return;
+          const dateKey = card.dataset.historyDate;
+          selectedCalKey = selectedCalKey === dateKey ? null : dateKey;
+          renderHistory(computeProgress());
+        });
+
+        // Settings: budget presets
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.getElementById("budgetSettingInput").value = btn.dataset.budget;
+            document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+          });
+        });
+
+        // Settings: save budget
+        document.getElementById("saveBudgetBtn").addEventListener("click", () => {
+          const val = Math.floor(Number(document.getElementById("budgetSettingInput").value));
+          if (!val || val < 100) {
+            showToast("100円以上の予算を入力してください");
+            return;
+          }
+          state.dailyBudget = val;
+          saveState();
+          SFX.pop();
+          renderAll();
+          showToast(`1日の予算を ¥${formatYen(val)} に変更しました！`);
+        });
+
+        // Settings: character name
+        document.getElementById("saveCharNameBtn").addEventListener("click", () => {
+          const name = document.getElementById("charNameInput").value.trim() || "ピヨまる";
+          state.charName = name;
+          saveState();
+          SFX.chirp();
+          renderAll();
+          showToast(`なまえを「${name}」に変更しました！`);
+        });
+
+        // Settings: sound toggle
+        document.getElementById("soundToggleInput").addEventListener("change", (e) => {
+          state.soundEnabled = e.target.checked;
+          saveState();
+          renderHeader(computeProgress());
+        });
+
+        // Settings: backup export
+        document.getElementById("exportBackupBtn").addEventListener("click", () => {
+          const payload = JSON.stringify(state, null, 2);
+          const blob = new Blob([payload], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `piyosave-backup-${getTodayKey()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast("バックアップファイルを保存しました");
+        });
+
+        // Settings: backup import
+        const fileInput = document.getElementById("importFileInput");
+        document.getElementById("importBackupBtn").addEventListener("click", () => {
+          fileInput.value = "";
+          fileInput.click();
+        });
+
+        fileInput.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (!parsed || typeof parsed !== "object" || typeof parsed.dailyBudget !== "number") {
+                throw new Error("Invalid format");
+              }
+              state = {
+                ...createDefaultState(),
+                ...parsed,
+                drafts: parsed.drafts && typeof parsed.drafts === "object" ? parsed.drafts : {},
+                history: parsed.history && typeof parsed.history === "object" ? parsed.history : {}
+              };
+              saveState();
+              renderAll();
+              SFX.coin();
+              showToast("バックアップから復元しました！");
+            } catch (err) {
+              showToast("ファイルの読み込みに失敗しました");
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Settings: reset modal
+        document.getElementById("resetDataBtn").addEventListener("click", () => {
+          document.getElementById("resetModal").classList.add("open");
+        });
+        document.getElementById("cancelResetBtn").addEventListener("click", () => {
+          document.getElementById("resetModal").classList.remove("open");
+        });
+        document.getElementById("resetModal").addEventListener("click", (e) => {
+          if (e.target.id === "resetModal") {
+            document.getElementById("resetModal").classList.remove("open");
+          }
+        });
+        document.getElementById("confirmResetBtn").addEventListener("click", () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state = createDefaultState();
+          activeDateKey = getTodayKey();
+          selectedCalKey = null;
+          customSpeechOverride = null;
+          document.getElementById("resetModal").classList.remove("open");
+          renderAll();
+          showToast("すべてのデータを初期化しました");
+        });
+      }
+
+      /* =========================================================
+       * Init
+       * ========================================================= */
+      renderCategories();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
