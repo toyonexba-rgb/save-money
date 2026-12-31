@@ -1127,6 +1127,251 @@
       line-height: 1;
     }
 
+    /* Monthly Category Breakdown */
+    .cat-summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 6px 4px 14px;
+    }
+
+    .donut-wrap {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      flex-shrink: 0;
+    }
+
+    .donut-wrap svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      padding: 16px;
+    }
+
+    .donut-center-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .donut-center-total {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .donut-center-count {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink-sub);
+      margin-top: 2px;
+    }
+
+    .cat-top-insight {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .insight-box {
+      background: var(--surface-warm);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+
+    .insight-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .insight-val {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .insight-sub {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-sub);
+      margin-top: 2px;
+    }
+
+    .cat-breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cat-bar-card {
+      background: var(--surface-warm);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .cat-bar-card.expanded {
+      background: #ffffff;
+      border-color: var(--accent-deep);
+    }
+
+    .cat-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .cat-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .cat-color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .cat-bar-name {
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cat-bar-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .cat-bar-right {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .cat-bar-amt {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .cat-bar-pct {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-sub);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .cat-bar-chevron {
+      font-size: 10px;
+      color: var(--ink-muted);
+      transition: transform 0.15s ease;
+      display: inline-block;
+    }
+
+    .cat-bar-card.expanded .cat-bar-chevron {
+      transform: rotate(180deg);
+    }
+
+    .cat-bar-track {
+      height: 8px;
+      background: #efe7d3;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cat-bar-items {
+      display: none;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 12px;
+    }
+
+    .cat-bar-card.expanded .cat-bar-items {
+      display: block;
+    }
+
+    .cat-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 0;
+      font-weight: 700;
+      color: var(--ink-sub);
+    }
+
+    .cat-item-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .cat-item-date {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .cat-item-memo {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cat-draft-note {
+      margin-top: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
     .history-list {
       display: flex;
       flex-direction: column;
@@ -1680,13 +1925,14 @@
           </div>
         </div>
 
-        <!-- Character Evolution Zukan -->
+        <!-- Monthly Category Breakdown -->
         <div class="card">
-          <div class="card-header">
-            <div class="card-title">📖 キャラクター進化ずかん</div>
-            <span id="zukanProgress" class="stage-title-badge tabular">1 / 5</span>
+          <div class="cal-header">
+            <button id="catPrevMonthBtn" class="date-nav-btn" type="button" aria-label="前の月">‹</button>
+            <div id="catMonthLabel" class="cal-month">2026年12月 の支出内訳</div>
+            <button id="catNextMonthBtn" class="date-nav-btn" type="button" aria-label="次の月">›</button>
           </div>
-          <div id="zukanStrip" class="zukan-strip"></div>
+          <div id="monthlyCategoryContent"></div>
         </div>
 
         <!-- Monthly Calendar -->
@@ -1700,6 +1946,15 @@
             <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
           </div>
           <div id="calGrid" class="cal-grid"></div>
+        </div>
+
+        <!-- Character Evolution Zukan -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📖 キャラクター進化ずかん</div>
+            <span id="zukanProgress" class="stage-title-badge tabular">1 / 5</span>
+          </div>
+          <div id="zukanStrip" class="zukan-strip"></div>
         </div>
 
         <!-- Chronological History List -->
@@ -1865,14 +2120,14 @@
       const DEFAULT_BUDGET = 3000;
 
       const CATEGORIES = [
-        { id: "convenience", label: "コンビニ", emoji: "🏪" },
-        { id: "dining", label: "外食", emoji: "🍽️" },
-        { id: "cafe", label: "カフェ", emoji: "☕" },
-        { id: "grocery", label: "スーパー", emoji: "🛒" },
-        { id: "daily", label: "日用品", emoji: "🧻" },
-        { id: "hobby", label: "趣味", emoji: "🎮" },
-        { id: "transport", label: "交通", emoji: "🚃" },
-        { id: "other", label: "その他", emoji: "🛍️" }
+        { id: "convenience", label: "コンビニ", emoji: "🏪", color: "#ff9f1c" },
+        { id: "dining", label: "外食", emoji: "🍽️", color: "#ff6b6b" },
+        { id: "cafe", label: "カフェ", emoji: "☕", color: "#a9714b" },
+        { id: "grocery", label: "スーパー", emoji: "🛒", color: "#18b26b" },
+        { id: "daily", label: "日用品", emoji: "🧻", color: "#3b9eff" },
+        { id: "hobby", label: "趣味", emoji: "🎮", color: "#9b6bff" },
+        { id: "transport", label: "交通", emoji: "🚃", color: "#00b8b8" },
+        { id: "other", label: "その他", emoji: "🛍️", color: "#8d99ae" }
       ];
 
       // 5 Evolution Stages (Lv.1 -> Lv.2 -> Lv.3 -> Lv.4 -> Lv.5+)
@@ -2521,8 +2776,9 @@
       let activeDateKey = getTodayKey();
       let selectedCategory = CATEGORIES[0].id;
       let activeTab = "home";
-      let calViewDate = new Date();
+      let calViewDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
       let selectedCalKey = null;
+      let expandedMonthlyCat = null;
       let pendingDeleteDateKey = null;
       let customSpeechOverride = null;
 
@@ -2771,7 +3027,8 @@
           `;
         }).join("");
 
-        // Calendar
+        // Monthly Category Breakdown & Calendar (both synced to calViewDate)
+        renderMonthlyCategoryBreakdown();
         renderCalendar();
 
         // History list (newest first)
@@ -2829,6 +3086,161 @@
             `;
           })
           .join("");
+      }
+
+      function renderMonthlyCategoryBreakdown() {
+        const year = calViewDate.getFullYear();
+        const month = calViewDate.getMonth();
+        const monthStr = String(month + 1).padStart(2, "0");
+        const prefix = `${year}-${monthStr}-`;
+
+        document.getElementById("catMonthLabel").textContent = `${year}年${month + 1}月 の支出内訳`;
+        const container = document.getElementById("monthlyCategoryContent");
+
+        // Gather all unique dates in this month from both history and drafts (no double counting)
+        const dateSet = new Set();
+        let hasUnconfirmedDraft = false;
+        Object.keys(state.history).forEach((k) => {
+          if (k.startsWith(prefix)) dateSet.add(k);
+        });
+        Object.keys(state.drafts).forEach((k) => {
+          if (k.startsWith(prefix)) {
+            dateSet.add(k);
+            if ((state.drafts[k] || []).length > 0) hasUnconfirmedDraft = true;
+          }
+        });
+
+        const bucketMap = {};
+        CATEGORIES.forEach((c) => {
+          bucketMap[c.id] = { ...c, total: 0, count: 0, items: [] };
+        });
+
+        let monthTotal = 0;
+        let monthCount = 0;
+        const sortedMonthDates = Array.from(dateSet).sort().reverse();
+
+        for (const dateKey of sortedMonthDates) {
+          const items = getExpensesForDate(dateKey);
+          for (const item of items) {
+            const catId = bucketMap[item.category] ? item.category : "other";
+            const amt = Number(item.amount) || 0;
+            if (amt <= 0) continue;
+            bucketMap[catId].total += amt;
+            bucketMap[catId].count += 1;
+            bucketMap[catId].items.push({
+              dateKey,
+              memo: item.memo || bucketMap[catId].label,
+              amount: amt
+            });
+            monthTotal += amt;
+            monthCount += 1;
+          }
+        }
+
+        const ranked = Object.values(bucketMap)
+          .filter((b) => b.total > 0)
+          .sort((a, b) => b.total - a.total);
+
+        if (ranked.length === 0) {
+          container.innerHTML = `<div class="empty-state">🎉 ${year}年${month + 1}月の支出記録はまだありません。<br/>支出を登録するとカテゴリ別の内訳がグラフで表示されます！</div>`;
+          return;
+        }
+
+        // Build pure-SVG Donut Chart
+        const radius = 56;
+        const circumference = 2 * Math.PI * radius;
+        let offsetAcc = 0;
+        const segmentsSvg = ranked
+          .map((cat) => {
+            const frac = cat.total / monthTotal;
+            const segLen = frac * circumference;
+            const dashArray = `${segLen.toFixed(2)} ${(circumference - segLen).toFixed(2)}`;
+            const dashOffset = (-offsetAcc).toFixed(2);
+            offsetAcc += segLen;
+            return `<circle cx="90" cy="90" r="${radius}" fill="none" stroke="${cat.color}" stroke-width="26" stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}" />`;
+          })
+          .join("");
+
+        const topCat = ranked[0];
+        const topPct = Math.round((topCat.total / monthTotal) * 100);
+        const daysWithSpend = sortedMonthDates.filter((k) => getExpensesForDate(k).length > 0).length;
+
+        const rowsHtml = ranked
+          .map((cat) => {
+            const pct = Math.round((cat.total / monthTotal) * 100);
+            const isExpanded = expandedMonthlyCat === cat.id;
+            const itemsHtml = cat.items
+              .map((it) => {
+                const dt = parseDateKey(it.dateKey);
+                const shortDate = `${dt.getMonth() + 1}/${dt.getDate()}`;
+                return `
+                  <div class="cat-item-row">
+                    <div class="cat-item-left">
+                      <span class="cat-item-date tabular">${shortDate}</span>
+                      <span class="cat-item-memo">${escapeHtml(it.memo)}</span>
+                    </div>
+                    <span class="tabular">¥${formatYen(it.amount)}</span>
+                  </div>
+                `;
+              })
+              .join("");
+
+            return `
+              <div class="cat-bar-card ${isExpanded ? "expanded" : ""}" data-monthly-cat="${cat.id}">
+                <div class="cat-bar-top">
+                  <div class="cat-bar-left">
+                    <span class="cat-color-dot" style="background: ${cat.color};"></span>
+                    <span class="cat-bar-name">${cat.emoji} ${cat.label}</span>
+                    <span class="cat-bar-count tabular">${cat.count}回</span>
+                  </div>
+                  <div class="cat-bar-right tabular">
+                    <span class="cat-bar-amt">¥${formatYen(cat.total)}</span>
+                    <span class="cat-bar-pct">${pct}%</span>
+                    <span class="cat-bar-chevron">▼</span>
+                  </div>
+                </div>
+                <div class="cat-bar-track">
+                  <div class="cat-bar-fill" style="width: ${Math.max(4, pct)}%; background: ${cat.color};"></div>
+                </div>
+                <div class="cat-bar-items">
+                  ${itemsHtml}
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        container.innerHTML = `
+          <div class="cat-summary-top">
+            <div class="donut-wrap">
+              <svg viewBox="0 0 180 180" aria-label="${year}年${month + 1}月のカテゴリ別支出グラフ">
+                <circle cx="90" cy="90" r="${radius}" fill="none" stroke="#f0e6cc" stroke-width="26" />
+                ${segmentsSvg}
+              </svg>
+              <div class="donut-center tabular">
+                <span class="donut-center-label">月の支出合計</span>
+                <span class="donut-center-total">¥${formatYen(monthTotal)}</span>
+                <span class="donut-center-count">${monthCount}件 / ${daysWithSpend}日</span>
+              </div>
+            </div>
+            <div class="cat-top-insight">
+              <div class="insight-box">
+                <div class="insight-label">いちばん多いカテゴリ</div>
+                <div class="insight-val">${topCat.emoji} ${topCat.label}</div>
+                <div class="insight-sub tabular">¥${formatYen(topCat.total)}（${topPct}%）</div>
+              </div>
+              <div class="insight-box">
+                <div class="insight-label">支出したカテゴリ数</div>
+                <div class="insight-val tabular">${ranked.length} カテゴリ</div>
+                <div class="insight-sub">タップで明細を表示</div>
+              </div>
+            </div>
+          </div>
+          <div class="cat-breakdown-list">
+            ${rowsHtml}
+          </div>
+          ${hasUnconfirmedDraft ? `<div class="cat-draft-note">※ この月の未確定の支出も含めてリアルタイム集計しています</div>` : ""}
+        `;
       }
 
       function renderCalendar() {
@@ -3205,14 +3617,26 @@
           }
         });
 
-        // History calendar navigation
-        document.getElementById("calPrevBtn").addEventListener("click", () => {
-          calViewDate.setMonth(calViewDate.getMonth() - 1);
+        // History monthly navigation (synced between category breakdown & calendar)
+        function shiftHistoryMonth(delta) {
+          calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + delta, 1);
+          expandedMonthlyCat = null;
+          renderMonthlyCategoryBreakdown();
           renderCalendar();
-        });
-        document.getElementById("calNextBtn").addEventListener("click", () => {
-          calViewDate.setMonth(calViewDate.getMonth() + 1);
-          renderCalendar();
+        }
+
+        document.getElementById("calPrevBtn").addEventListener("click", () => shiftHistoryMonth(-1));
+        document.getElementById("calNextBtn").addEventListener("click", () => shiftHistoryMonth(1));
+        document.getElementById("catPrevMonthBtn").addEventListener("click", () => shiftHistoryMonth(-1));
+        document.getElementById("catNextMonthBtn").addEventListener("click", () => shiftHistoryMonth(1));
+
+        // Expand/collapse monthly category breakdown details
+        document.getElementById("monthlyCategoryContent").addEventListener("click", (e) => {
+          const card = e.target.closest("[data-monthly-cat]");
+          if (!card) return;
+          const catId = card.dataset.monthlyCat;
+          expandedMonthlyCat = expandedMonthlyCat === catId ? null : catId;
+          renderMonthlyCategoryBreakdown();
         });
 
         document.getElementById("calGrid").addEventListener("click", (e) => {
@@ -3373,6 +3797,7 @@
           state = createDefaultState();
           activeDateKey = getTodayKey();
           selectedCalKey = null;
+          expandedMonthlyCat = null;
           customSpeechOverride = null;
           document.getElementById("resetModal").classList.remove("open");
           renderAll();
